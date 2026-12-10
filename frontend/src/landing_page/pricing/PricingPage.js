@@ -1,13 +1,14 @@
 import React from 'react'
 import Navbar from '../Navbar';
 import Hero from './Hero';
+import OpenAccount from '../OpenAccount';
 import Brokerage from './Brokerage';
 
 function PricingPage() {
     return ( 
         <>
-            <Navbar></Navbar>
             <Hero></Hero>
+            <OpenAccount />
             <Brokerage></Brokerage>
         </>
      );

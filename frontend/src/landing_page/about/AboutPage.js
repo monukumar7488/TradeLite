@@ -6,7 +6,6 @@ import Team from './Team';
 function AboutPage() {
     return ( 
         <>
-            <Navbar></Navbar>
             <Hero></Hero>
             <Team></Team>
         </>
