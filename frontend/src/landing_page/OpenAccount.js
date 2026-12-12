@@ -1,25 +1,32 @@
-import React from 'react'
+import React from "react";
 import { Link } from "react-router-dom";
 
 function OpenAccount() {
-    return ( 
-        <div className="container p-5 mb-5">
-      <div className="row text-center">
-        <h1 className="mt-5">Open a Zerodha account</h1>
-        <p>
-          Modern platforms and apps, ₹0 investments, and flat ₹20 intraday and
-          F&O trades.
+  return (
+    <section className="container py-5 my-4">
+      <div
+        className="tl-card p-5 text-center"
+        style={{
+          background: "linear-gradient(135deg, #f8fbff 0%, #eef5fd 100%)",
+        }}
+      >
+        <span className="tl-section-eyebrow">Get Started in Minutes</span>
+        <h2 className="fw-bold mb-3">Open a TradeLite account</h2>
+        <p className="text-muted mx-auto mb-4" style={{ maxWidth: "560px" }}>
+          Modern platforms and apps, ₹0 equity delivery investments, and flat ₹20
+          intraday and F&amp;O trades.
         </p>
-        <Link
-          to="/signup"
-          className="p-2 btn btn-primary fs-5 mb-5"
-          style={{ width: "20%", margin: "0 auto" }}
-        >
-          Sign up Now
-        </Link>
+        <div className="d-flex justify-content-center gap-3 flex-wrap">
+          <Link to="/signup" className="btn tl-btn-primary px-4 py-2 fs-6">
+            Sign up now
+          </Link>
+          <Link to="/pricing" className="btn tl-btn-outline px-4 py-2 fs-6">
+            View pricing
+          </Link>
+        </div>
       </div>
-    </div>
-     );
+    </section>
+  );
 }
 
 export default OpenAccount;

@@ -1,92 +1,48 @@
-import React, { useState } from "react";
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
 
-import { Link } from "react-router-dom";
+const navItems = [
+  { label: "Dashboard", path: "/" },
+  { label: "Orders", path: "/orders" },
+  { label: "Holdings", path: "/holdings" },
+  { label: "Positions", path: "/positions" },
+  { label: "Funds", path: "/funds" },
+  { label: "Apps", path: "/apps" },
+];
 
 const Menu = ({ user, onLogout }) => {
-  const [selectedMenu, setSelectedMenu] = useState(0);
-
-  const handleMenuClick = (index) => {
-    setSelectedMenu(index);
-  };
-
-  const menuClass = "menu";
-  const activeMenuClass = "menu selected";
+  const location = useLocation();
 
   return (
     <div className="menu-container">
-      <img src="logo.png" alt="TradeLite" style={{ width: "50px" }} />
+      <Link className="brand-link" to="/">
+        <img src="logo.png" alt="TradeLite" />
+        <span>Kite</span>
+      </Link>
+
       <div className="menus">
-        <ul>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/"
-              onClick={() => handleMenuClick(0)}
-            >
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/orders"
-              onClick={() => handleMenuClick(1)}
-            >
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
-                Orders
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/holdings"
-              onClick={() => handleMenuClick(2)}
-            >
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/positions"
-              onClick={() => handleMenuClick(3)}
-            >
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="funds"
-              onClick={() => handleMenuClick(4)}
-            >
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/apps"
-              onClick={() => handleMenuClick(6)}
-            >
-              <p className={selectedMenu === 6 ? activeMenuClass : menuClass}>
-                Apps
-              </p>
-            </Link>
-          </li>
-        </ul>
-        <hr />
+        <nav aria-label="Main navigation">
+          <ul>
+            {navItems.map((item) => {
+              const isSelected = location.pathname === item.path;
+              return (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={`menu-link ${isSelected ? "selected" : ""}`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="menu-divider" aria-hidden="true" />
+
         <div className="profile">
-          <div className="avatar">
+          <div className="avatar" title={user.email}>
             {user.username.slice(0, 2).toUpperCase()}
           </div>
           <p className="username">{user.username}</p>

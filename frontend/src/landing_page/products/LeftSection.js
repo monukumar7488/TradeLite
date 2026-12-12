@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function LeftSection({
   imageURL,
@@ -6,38 +7,48 @@ function LeftSection({
   productDesription,
   tryDemo,
   learnMore,
-  googlePlay,
-  appStore,
 }) {
   return (
-    <div className="container mt-5">
-      <div className="row">
-        <div className="col-6">
-          <img src={imageURL} />
+    <section className="container py-5">
+      <div className="row align-items-center g-5">
+        <div className="col-12 col-lg-6 text-center">
+          <img
+            src={imageURL}
+            alt={productName}
+            className="img-fluid rounded-4"
+            style={{ maxHeight: "380px" }}
+          />
         </div>
-        <div className="col-6 p-5 mt-5">
-          <h1>{productName}</h1>
-          <p>{productDesription}</p>
-          <div>
-            <a href={tryDemo}>Try Demo</a>
-            <a href={learnMore} style={{ marginLeft: "50px" }}>
-              Learn More
-            </a>
+        <div className="col-12 col-lg-6">
+          <h2 className="fw-bold mb-3">{productName}</h2>
+          <p className="text-muted lh-lg mb-4">{productDesription}</p>
+          <div className="d-flex gap-4 flex-wrap mb-4">
+            <Link to={tryDemo || "/login"} className="tl-link-arrow">
+              Try Demo <i className="fa-solid fa-arrow-right"></i>
+            </Link>
+            <Link to={learnMore || "/pricing"} className="tl-link-arrow">
+              Learn More <i className="fa-solid fa-arrow-right"></i>
+            </Link>
           </div>
-          <div className="mt-3">
-            <a href={googlePlay}>
-              <img src="media/images/googlePlayBadge.svg" />
-            </a>
-            <a href={appStore}>
+          <div className="d-flex gap-3 flex-wrap align-items-center">
+            <Link to="/signup">
+              <img
+                src="media/images/googlePlayBadge.svg"
+                alt="Get it on Google Play"
+                style={{ height: "42px" }}
+              />
+            </Link>
+            <Link to="/signup">
               <img
                 src="media/images/appstoreBadge.svg"
-                style={{ marginLeft: "50px" }}
+                alt="Download on App Store"
+                style={{ height: "42px" }}
               />
-            </a>
+            </Link>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

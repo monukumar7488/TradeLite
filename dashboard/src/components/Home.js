@@ -7,7 +7,7 @@ const Home = ({ user, onLogout }) => {
   return (
     <>
       <TopBar user={user} onLogout={onLogout} />
-      <Dashboard />
+      <Dashboard user={user} />
     </>
   );
 };
