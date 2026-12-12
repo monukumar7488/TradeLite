@@ -22,7 +22,9 @@ const AuthGate = () => {
           setUser(null);
           return;
         }
-        setSessionError("Could not connect to TradeLite. Check that the backend is running.");
+        setSessionError(
+          "Could not connect to TradeLite. Check that the backend server is running."
+        );
       })
       .finally(() => setCheckingSession(false));
   }, []);
@@ -58,16 +60,40 @@ const AuthGate = () => {
   };
 
   if (checkingSession) {
-    return <main className="auth-page">Checking your session...</main>;
+    return (
+      <main className="auth-page">
+        <div className="auth-card" style={{ textAlign: "center" }}>
+          <div className="auth-brand" style={{ justifyContent: "center" }}>
+            <img src="logo.png" alt="TradeLite" />
+            <h1>TradeLite</h1>
+          </div>
+          <p style={{ color: "#7c8798", fontSize: "0.9rem" }}>
+            Restoring your trading session...
+          </p>
+        </div>
+      </main>
+    );
   }
 
   if (sessionError) {
     return (
       <main className="auth-page">
-        <p role="alert">{sessionError}</p>
-        <button type="button" onClick={() => window.location.reload()}>
-          Retry
-        </button>
+        <div className="auth-card" style={{ textAlign: "center" }}>
+          <div className="auth-brand" style={{ justifyContent: "center" }}>
+            <img src="logo.png" alt="TradeLite" />
+            <h1>TradeLite</h1>
+          </div>
+          <p className="auth-error" role="alert">
+            {sessionError}
+          </p>
+          <button
+            className="btn btn-blue"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Retry connection
+          </button>
+        </div>
       </main>
     );
   }
@@ -79,18 +105,31 @@ const AuthGate = () => {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>TradeLite</h1>
-        <h2>{isRegistering ? "Create your account" : "Sign in"}</h2>
+        <div className="auth-brand">
+          <img src="logo.png" alt="TradeLite" />
+          <h1>TradeLite</h1>
+        </div>
+        <div>
+          <h2>{isRegistering ? "Create your account" : "Login to Kite"}</h2>
+          <p style={{ color: "#7c8798", fontSize: "0.84rem", marginTop: "4px" }}>
+            {isRegistering
+              ? "Open your trading terminal account in seconds."
+              : "Enter your credentials to access your portfolio."}
+          </p>
+        </div>
         {isRegistering && (
           <label>
             Username
             <input
               autoComplete="username"
+              placeholder="e.g. rahul_trader"
               minLength="2"
               maxLength="40"
               required
               value={form.username}
-              onChange={(event) => setForm({ ...form, username: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, username: event.target.value })
+              }
             />
           </label>
         )}
@@ -98,6 +137,7 @@ const AuthGate = () => {
           Email
           <input
             type="email"
+            placeholder="you@example.com"
             autoComplete="email"
             required
             value={form.email}
@@ -108,19 +148,30 @@ const AuthGate = () => {
           Password
           <input
             type="password"
+            placeholder="Minimum 8 characters"
             autoComplete={isRegistering ? "new-password" : "current-password"}
             minLength="8"
             maxLength="72"
             required
             value={form.password}
-            onChange={(event) => setForm({ ...form, password: event.target.value })}
+            onChange={(event) =>
+              setForm({ ...form, password: event.target.value })
+            }
           />
         </label>
-        {formError && <p className="auth-error" role="alert">{formError}</p>}
+        {formError && (
+          <p className="auth-error" role="alert">
+            {formError}
+          </p>
+        )}
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Please wait..." : isRegistering ? "Create account" : "Sign in"}
+          {isSubmitting
+            ? "Please wait..."
+            : isRegistering
+            ? "Create account"
+            : "Sign in"}
         </button>
-        <p>
+        <p style={{ fontSize: "0.84rem", color: "#64748b", textAlign: "center" }}>
           {isRegistering ? "Already have an account?" : "New to TradeLite?"}{" "}
           <button
             className="auth-link"

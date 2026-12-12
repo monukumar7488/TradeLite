@@ -1,61 +1,244 @@
-import React from "react";
+import React, { useEffect, useState, useContext } from "react";
+import { Link } from "react-router-dom";
+import axios from "axios";
+import {
+  AccountBalanceWalletOutlined,
+  WorkspacesOutlined,
+  ReceiptLongOutlined,
+  TrendingUpOutlined,
+} from "@mui/icons-material";
+import GeneralContext from "./GeneralContext";
 
-const Summary = () => {
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
+
+const formatCurrency = (val) =>
+  `₹${Number(val || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const Summary = ({ user }) => {
+  const { ordersVersion } = useContext(GeneralContext);
+  const [holdings, setHoldings] = useState([]);
+  const [orders, setOrders] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/allHoldings`, { withCredentials: true })
+      .then((res) => setHoldings(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/allOrders`, { withCredentials: true })
+      .then((res) => setOrders(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {});
+  }, [ordersVersion]);
+
+  const investment = holdings.reduce(
+    (sum, s) => sum + Number(s.avg || 0) * Number(s.qty || 0),
+    0
+  );
+  const currentValue = holdings.reduce(
+    (sum, s) => sum + Number(s.price || 0) * Number(s.qty || 0),
+    0
+  );
+  const totalPnl = currentValue - investment;
+  const pnlPct = investment > 0 ? (totalPnl / investment) * 100 : 0;
+  const isProfit = totalPnl >= 0;
+
   return (
     <>
-      <div className="username">
-        <h6>Hi, User!</h6>
-        <hr className="divider" />
-      </div>
-
-      <div className="section">
-        <span>
-          <p>Equity</p>
-        </span>
-
-        <div className="data">
-          <div className="first">
-            <h3>3.74k</h3>
-            <p>Margin available</p>
-          </div>
-          <hr />
-
-          <div className="second">
-            <p>
-              Margins used <span>0</span>{" "}
-            </p>
-            <p>
-              Opening balance <span>3.74k</span>{" "}
-            </p>
-          </div>
+      <div className="page-header">
+        <div>
+          <h2 className="title">Hi, {user?.username || "Trader"}</h2>
+          <p className="subtitle">
+            Here is your account and market overview for today.
+          </p>
         </div>
-        <hr className="divider" />
+        <div style={{ display: "flex", gap: "10px" }}>
+          <Link to="/orders" className="btn btn-ghost">
+            View Orders ({orders.length})
+          </Link>
+          <Link to="/funds" className="btn btn-blue">
+            Add Funds
+          </Link>
+        </div>
       </div>
 
-      <div className="section">
-        <span>
-          <p>Holdings (13)</p>
-        </span>
-
-        <div className="data">
-          <div className="first">
-            <h3 className="profit">
-              1.55k <small>+5.20%</small>{" "}
+      <div className="summary-grid">
+        <div className="card-panel">
+          <div className="section-header">
+            <h3 className="section-title">
+              <AccountBalanceWalletOutlined className="section-icon" />
+              Equity
             </h3>
-            <p>P&L</p>
+            <Link
+              to="/funds"
+              style={{
+                fontSize: "0.78rem",
+                color: "#4184f3",
+                textDecoration: "none",
+                fontWeight: 600,
+              }}
+            >
+              Manage funds →
+            </Link>
           </div>
-          <hr />
 
-          <div className="second">
-            <p>
-              Current Value <span>31.43k</span>{" "}
-            </p>
-            <p>
-              Investment <span>29.88k</span>{" "}
-            </p>
+          <div className="metric-split">
+            <div className="metric-primary">
+              <h3>3.74k</h3>
+              <p>Margin available</p>
+            </div>
+            <div className="metric-secondary">
+              <p>
+                Margins used <span>₹0.00</span>
+              </p>
+              <p>
+                Opening balance <span>₹3,740.00</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="progress-track" title="0% margin utilized">
+            <div className="progress-fill" style={{ width: "8%" }} />
           </div>
         </div>
-        <hr className="divider" />
+
+        <div className="card-panel">
+          <div className="section-header">
+            <h3 className="section-title">
+              <WorkspacesOutlined className="section-icon" />
+              Holdings ({holdings.length})
+            </h3>
+            <Link
+              to="/holdings"
+              style={{
+                fontSize: "0.78rem",
+                color: "#4184f3",
+                textDecoration: "none",
+                fontWeight: 600,
+              }}
+            >
+              View portfolio →
+            </Link>
+          </div>
+
+          <div className="metric-split">
+            <div className="metric-primary">
+              <h3 className={isProfit ? "profit" : "loss"}>
+                {isProfit ? "+" : ""}
+                {formatCurrency(totalPnl)}
+                <small
+                  style={
+                    isProfit
+                      ? undefined
+                      : { background: "#fef2f2", color: "#dc2626" }
+                  }
+                >
+                  {isProfit ? "+" : ""}
+                  {pnlPct.toFixed(2)}%
+                </small>
+              </h3>
+              <p>Unrealized P&amp;L</p>
+            </div>
+
+            <div className="metric-secondary">
+              <p>
+                Current Value <span>{formatCurrency(currentValue)}</span>
+              </p>
+              <p>
+                Investment <span>{formatCurrency(investment)}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="progress-track">
+            <div
+              className="progress-fill"
+              style={{
+                width: holdings.length > 0 ? "72%" : "0%",
+                background: isProfit ? "#16a34a" : "#dc2626",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="card-panel">
+        <div className="section-header">
+          <h3 className="section-title">
+            <ReceiptLongOutlined className="section-icon" />
+            Recent Orders
+          </h3>
+          <Link
+            to="/orders"
+            style={{
+              fontSize: "0.78rem",
+              color: "#4184f3",
+              textDecoration: "none",
+              fontWeight: 600,
+            }}
+          >
+            All orders →
+          </Link>
+        </div>
+
+        {orders.length === 0 ? (
+          <div
+            style={{
+              padding: "24px 12px",
+              textAlign: "center",
+              color: "#7c8798",
+              fontSize: "0.86rem",
+            }}
+          >
+            <TrendingUpOutlined
+              style={{ fontSize: "2rem", color: "#cbd5e1", marginBottom: "8px" }}
+            />
+            <p style={{ margin: 0 }}>
+              No orders placed yet. Hover over any stock in the Watchlist to
+              place a Buy or Sell order.
+            </p>
+          </div>
+        ) : (
+          <div className="order-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Instrument</th>
+                  <th>Type</th>
+                  <th>Qty.</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.slice(0, 5).map((order) => (
+                  <tr key={order._id}>
+                    <td className="instrument-cell">{order.name}</td>
+                    <td>
+                      <span
+                        className={`badge-pill ${
+                          order.mode === "SELL" ? "badge-sell" : "badge-buy"
+                        }`}
+                      >
+                        {order.mode}
+                      </span>
+                    </td>
+                    <td>{order.qty}</td>
+                    <td>₹{Number(order.price || 0).toFixed(2)}</td>
+                    <td>
+                      <span className="badge-pill badge-executed">EXECUTED</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </>
   );

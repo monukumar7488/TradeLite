@@ -1,18 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 
 import Hero from "./Hero";
 import CreateTicket from "./CreateTicket";
 
-import Navbar from "../Navbar";
-import Footer from "../Footer";
+function SupportPage() {
+  const [query, setQuery] = useState("");
 
-function PricingPage() {
   return (
     <>
-      <Hero />
-      <CreateTicket />
+      <Hero query={query} onQueryChange={setQuery} />
+      <CreateTicket query={query} />
     </>
   );
 }
 
-export default PricingPage;
+export default SupportPage;
