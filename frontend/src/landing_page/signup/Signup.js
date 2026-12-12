@@ -1,9 +1,6 @@
-import React from 'react'
+import React from "react";
+import AuthPage from "../auth/AuthPage";
 
-function Signup() {
-    return ( 
-        <h1> Signup</h1>
-     );
-}
+const Signup = () => <AuthPage registering />;
 
 export default Signup;

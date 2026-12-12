@@ -324,6 +324,92 @@ hr {
   font-weight: 300;
 }
 
+.logout-button {
+  border: 0;
+  background: transparent;
+  color: #4184f3;
+  cursor: pointer;
+  font-size: 0.8rem;
+  margin-left: 12px;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f7f8fa;
+  color: #313131;
+}
+
+.auth-card {
+  width: min(400px, calc(100% - 32px));
+  display: grid;
+  gap: 16px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card h1,
+.auth-card h2,
+.auth-card p {
+  margin: 0;
+}
+
+.auth-card h1 {
+  color: #4184f3;
+  font-size: 1.4rem;
+}
+
+.auth-card h2 {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.auth-card label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.auth-card input {
+  padding: 10px;
+  border: 1px solid #d5d5d5;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.auth-card > button {
+  padding: 11px;
+  border: 0;
+  border-radius: 4px;
+  background: #4184f3;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-card > button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-error {
+  color: #b42318;
+}
+
+.auth-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #2768c8;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
 /* sudo selectors */
 
 .menu:hover {
