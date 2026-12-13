@@ -8,6 +8,12 @@ TradeLite is a Zerodha-inspired simulated stock trading platform built with the 
 
 ---
 
+## Live Demo
+- Website: https://trade-lite-u5fh.vercel.app/
+- Demo login: demo@tradelite.com / Demo@1234
+
+---
+
 ## Features
 
 - **Public Marketing Site & Auth (`frontend/`, port `3000`):** Home, Products, Pricing, About, Support, Signup, and Login pages.
