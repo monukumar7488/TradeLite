@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import TradeLiteLogo from "../components/TradeLiteLogo";
+import { DASHBOARD_URL } from "../api";
 
 function Footer() {
   return (
@@ -40,9 +41,9 @@ function Footer() {
           <div className="col-6 col-md-4 col-lg-3 tl-footer-links">
             <h6 className="fw-semibold mb-3">Account</h6>
             <div className="d-flex flex-column">
-              <Link to="/signup">Open virtual account</Link>
-              <Link to="/login">Sign in to terminal</Link>
-              <Link to="/login">Portfolio &amp; funds</Link>
+              <a href={`${DASHBOARD_URL}/signup`}>Open virtual account</a>
+              <a href={`${DASHBOARD_URL}/login`}>Sign in to terminal</a>
+              <a href={`${DASHBOARD_URL}/login`}>Portfolio &amp; funds</a>
             </div>
           </div>
         </div>

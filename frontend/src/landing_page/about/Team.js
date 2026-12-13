@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
 
 function Team() {
   return (
@@ -56,9 +57,12 @@ function Team() {
               Platform Features
             </Link>{" "}
             or{" "}
-            <Link to="/signup" className="text-decoration-none fw-semibold">
+            <a
+              href={`${DASHBOARD_URL}/signup`}
+              className="text-decoration-none fw-semibold"
+            >
               Create a Free Account
-            </Link>{" "}
+            </a>{" "}
             to try the simulator.
           </p>
         </div>

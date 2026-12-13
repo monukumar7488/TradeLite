@@ -10,7 +10,9 @@ const AuthGate = () => {
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState("");
-  const [isRegistering, setIsRegistering] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(
+    location.pathname === "/signup"
+  );
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,9 +33,20 @@ const AuthGate = () => {
       .finally(() => setCheckingSession(false));
   }, []);
 
+  // Sync login/signup tab when user opens /login or /signup directly
+  useEffect(() => {
+    if (location.pathname === "/signup") {
+      setIsRegistering(true);
+    } else if (location.pathname === "/login") {
+      setIsRegistering(false);
+    }
+  }, [location.pathname]);
+
   // Redirect unauthenticated users on protected routes to /login
   useEffect(() => {
-    if (!checkingSession && !sessionError && !user && location.pathname !== "/login") {
+    const isAuthRoute =
+      location.pathname === "/login" || location.pathname === "/signup";
+    if (!checkingSession && !sessionError && !user && !isAuthRoute) {
       navigate("/login", { replace: true });
     }
   }, [checkingSession, sessionError, user, location.pathname, navigate]);
@@ -47,7 +60,7 @@ const AuthGate = () => {
       const endpoint = isRegistering ? "signup" : "login";
       const { data } = await api.post(`/auth/${endpoint}`, form);
       setUser(data.user);
-      if (location.pathname === "/login") {
+      if (location.pathname === "/login" || location.pathname === "/signup") {
         navigate("/", { replace: true });
       }
     } catch (error) {
@@ -185,8 +198,12 @@ const AuthGate = () => {
             className="auth-link"
             type="button"
             onClick={() => {
-              setIsRegistering(!isRegistering);
+              const nextIsRegistering = !isRegistering;
+              setIsRegistering(nextIsRegistering);
               setFormError("");
+              navigate(nextIsRegistering ? "/signup" : "/login", {
+                replace: true,
+              });
             }}
           >
             {isRegistering ? "Sign in" : "Create an account"}

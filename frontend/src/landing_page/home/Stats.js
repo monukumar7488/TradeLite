@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
 
 const pillars = [
   {
@@ -64,10 +65,10 @@ function Stats() {
               Explore TradeLite tools{" "}
               <i className="fa-solid fa-arrow-right"></i>
             </Link>
-            <Link to="/login" className="tl-link-arrow">
+            <a href={`${DASHBOARD_URL}/login`} className="tl-link-arrow">
               Open TradeLite terminal{" "}
               <i className="fa-solid fa-arrow-right"></i>
-            </Link>
+            </a>
           </div>
         </div>
       </div>

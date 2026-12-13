@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
 
 const modules = [
   {
@@ -70,9 +70,12 @@ function Universe() {
       </div>
 
       <div className="text-center">
-        <Link to="/signup" className="btn tl-btn-primary px-4 py-2 fs-5">
+        <a
+          href={`${DASHBOARD_URL}/signup`}
+          className="btn tl-btn-primary px-4 py-2 fs-5"
+        >
           Sign up now
-        </Link>
+        </a>
       </div>
     </section>
   );

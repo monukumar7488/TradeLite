@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
 
 const ticketCategories = [
   {
@@ -111,12 +111,12 @@ function CreateTicket({ query = "" }) {
                 <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
                   {category.links.map((label) => (
                     <li key={label}>
-                      <Link
-                        to="/signup"
+                      <a
+                        href={`${DASHBOARD_URL}/signup`}
                         className="text-decoration-none text-primary small"
                       >
                         {label}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>

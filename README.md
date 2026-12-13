@@ -162,16 +162,20 @@ TradeLite can be deployed cleanly using **MongoDB Atlas** (database), **Render**
   - `MONGO_URL` = your MongoDB Atlas connection string
   - `JWT_SECRET` = a 32+ character random hex secret
   - `NODE_ENV` = `production`
-  - `CLIENT_ORIGINS` = `http://localhost:3000,http://localhost:3001` (you will update this after deploying Vercel)
-- Wait for deploy and test `https://<your-render-url>.onrender.com/health` → should return `{"server":"ok","db":"connected"}`.
+  - `CLIENT_ORIGINS` = `http://localhost:3000,http://localhost:3001` (update after deploying Vercel)
+- Wait for deploy and test `https://tradelite-a505.onrender.com/health` → should return `{"server":"ok","db":"connected"}`.
 
-#### Step B: Deploy Dashboard on Vercel
+#### Step B: Deploy Dashboard on Vercel (First-Party Cookie Proxy)
 - Create a new Vercel project from the same repo.
 - **Root Directory:** `dashboard`
 - **Framework Preset:** `Create React App` (`npm run build`, output `build`)
 - **Environment Variables:**
-  - `REACT_APP_API_URL` = `https://<your-render-url>.onrender.com`
-  - `REACT_APP_FRONTEND_URL` = `https://<your-frontend-url>.vercel.app` (or update after Step C)
+  - `REACT_APP_API_URL` = `/api` *(important — do **not** put the Render URL here)*
+  - `REACT_APP_FRONTEND_URL` = `https://<your-frontend-url>.vercel.app` (update after Step C)
+- **Why `/api` and `dashboard/vercel.json` matter (Third-Party Cookies):**
+  - Browsers such as Samsung Internet, Safari, and Incognito mode block **third-party cookies** when the dashboard (`*.vercel.app`) sends requests directly to a different domain (`*.onrender.com`).
+  - `dashboard/vercel.json` contains a rewrite rule (`/api/:path*` → `https://tradelite-a505.onrender.com/:path*`) placed **before** the SPA catch-all rule.
+  - Because `REACT_APP_API_URL=/api`, the browser sends auth and trading requests to the dashboard's own Vercel domain, and login/signup happen on the dashboard itself — making `tradelite_session` a **first-party cookie** (`httpOnly: true, secure: true, sameSite: "lax"`).
 - Note the deployed URL (e.g. `https://tradelite-dashboard.vercel.app`).
 
 #### Step C: Deploy Marketing Frontend on Vercel
@@ -179,19 +183,18 @@ TradeLite can be deployed cleanly using **MongoDB Atlas** (database), **Render**
 - **Root Directory:** `frontend`
 - **Framework Preset:** `Create React App` (`npm run build`, output `build`)
 - **Environment Variables:**
-  - `REACT_APP_API_URL` = `https://<your-render-url>.onrender.com`
   - `REACT_APP_DASHBOARD_URL` = `https://tradelite-dashboard.vercel.app`
-- Note the deployed URL (e.g. `https://tradelite-site.vercel.app`).
+- Note: All Login and Open Account buttons on the marketing site link directly to `${REACT_APP_DASHBOARD_URL}/login` and `/signup` so the session cookie is always set on the dashboard's own domain.
 
 #### Step D: Update `CLIENT_ORIGINS` & Redeploy Backend
 - In Render → **Environment**, set:
   `CLIENT_ORIGINS=https://tradelite-site.vercel.app,https://tradelite-dashboard.vercel.app`
   *(exact URLs, comma-separated, no trailing slashes)*.
-- Trigger a manual redeploy on Render (and redeploy dashboard if `REACT_APP_FRONTEND_URL` was added after Step C).
+- Trigger a manual redeploy on Render (and redeploy dashboard if `REACT_APP_FRONTEND_URL` was updated after Step C).
 
 ### Troubleshooting
 - **CORS error in browser console:** Check `CLIENT_ORIGINS` on Render matches your exact `https://...vercel.app` origins with no trailing `/` and no spaces breaking URLs.
-- **Cookie not saved after login (stays on `/login`):** Ensure `NODE_ENV=production` is set on Render so the cookie uses `secure: true` and `sameSite: "none"`, `app.set("trust proxy", 1)` is active, and both frontends are served over `https://`. (Note: browsers that block all third-party cookies in Incognito may reject cross-site cookies between `.vercel.app` and `.onrender.com`.)
+- **"Unable to load prices" or cookie not saved on Safari / Samsung Internet / Incognito:** Verify `REACT_APP_API_URL` on Vercel's dashboard project is set to `/api` (not the Render URL), `dashboard/vercel.json` rewrites `/api/:path*` to your Render URL before `/(.*)`, and `NODE_ENV=production` is set on Render (`sameSite: "lax"`, `secure: true`).
 - **404 on refreshing `/orders` or `/holdings`:** Both `frontend/` and `dashboard/` include `vercel.json` and `public/_redirects` to rewrite all routes to `/index.html`. Ensure the Vercel **Root Directory** is set to `frontend` or `dashboard` respectively.
 - **Slow first request (~50s):** Render's free tier spins down idle web services after 15 minutes; the first request after idle takes ~50 seconds to wake up.
 

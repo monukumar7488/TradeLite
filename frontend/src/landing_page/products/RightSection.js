@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
 
 function RightSection({
   iconClass = "fa-solid fa-chart-pie",
@@ -14,9 +15,15 @@ function RightSection({
         <div className="col-12 col-lg-6">
           <h2 className="fw-bold mb-3">{productName}</h2>
           <p className="text-muted lh-lg mb-4">{productDesription}</p>
-          <Link to={learnMore || "/signup"} className="tl-link-arrow">
-            Learn More <i className="fa-solid fa-arrow-right"></i>
-          </Link>
+          {learnMore === "/login" || learnMore === "/signup" ? (
+            <a href={`${DASHBOARD_URL}${learnMore}`} className="tl-link-arrow">
+              Learn More <i className="fa-solid fa-arrow-right"></i>
+            </a>
+          ) : (
+            <Link to={learnMore || "/pricing"} className="tl-link-arrow">
+              Learn More <i className="fa-solid fa-arrow-right"></i>
+            </Link>
+          )}
         </div>
         <div className="col-12 col-lg-6 text-center">
           <div

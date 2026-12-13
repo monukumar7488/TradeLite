@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
 import TradeLiteLogo from "../components/TradeLiteLogo";
+import { DASHBOARD_URL } from "../api";
 
 function Navbar() {
   return (
@@ -43,14 +44,17 @@ function Navbar() {
               </NavLink>
             </li>
             <li className="nav-item ms-lg-2">
-              <NavLink className="nav-link tl-nav-link" to="/login">
+              <a className="nav-link tl-nav-link" href={`${DASHBOARD_URL}/login`}>
                 Login
-              </NavLink>
+              </a>
             </li>
             <li className="nav-item ms-lg-1 mt-2 mt-lg-0">
-              <Link className="btn tl-btn-primary btn-sm px-3 py-2" to="/signup">
+              <a
+                className="btn tl-btn-primary btn-sm px-3 py-2"
+                href={`${DASHBOARD_URL}/signup`}
+              >
                 Open Account
-              </Link>
+              </a>
             </li>
           </ul>
         </div>

@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../api";
 
 function OpenAccount() {
   return (
@@ -17,9 +18,12 @@ function OpenAccount() {
           and practice buying, selling, and tracking your portfolio.
         </p>
         <div className="d-flex justify-content-center gap-3 flex-wrap">
-          <Link to="/signup" className="btn tl-btn-primary px-4 py-2 fs-6">
+          <a
+            href={`${DASHBOARD_URL}/signup`}
+            className="btn tl-btn-primary px-4 py-2 fs-6"
+          >
             Sign up now
-          </Link>
+          </a>
           <Link to="/pricing" className="btn tl-btn-outline px-4 py-2 fs-6">
             View fee calculator
           </Link>

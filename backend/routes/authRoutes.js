@@ -7,11 +7,11 @@ const { UserModel } = require("../model/UserModel");
 const router = Router();
 const TOKEN_MAX_AGE = 24 * 60 * 60 * 1000;
 const isProduction = process.env.NODE_ENV === "production";
-// Cross-domain cookies (Vercel -> Render) require sameSite: "none" and secure: true in production
+// SameSite "lax" works as a first-party cookie when Vercel proxies /api/* to Render
 const cookieOptions = {
   httpOnly: true,
   secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
+  sameSite: "lax",
   path: "/",
   maxAge: TOKEN_MAX_AGE,
 };
@@ -97,7 +97,7 @@ router.post("/logout", (req, res) => {
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    sameSite: "lax",
     path: "/",
   });
   return res.status(204).end();

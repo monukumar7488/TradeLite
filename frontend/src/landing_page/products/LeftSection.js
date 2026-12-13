@@ -1,5 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
+
+function ActionLink({ to, children }) {
+  if (to === "/login" || to === "/signup") {
+    return (
+      <a href={`${DASHBOARD_URL}${to}`} className="tl-link-arrow">
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link to={to} className="tl-link-arrow">
+      {children}
+    </Link>
+  );
+}
 
 function LeftSection({
   iconClass = "fa-solid fa-chart-line",
@@ -40,12 +56,12 @@ function LeftSection({
           <h2 className="fw-bold mb-3">{productName}</h2>
           <p className="text-muted lh-lg mb-4">{productDesription}</p>
           <div className="d-flex gap-4 flex-wrap">
-            <Link to={tryDemo || "/login"} className="tl-link-arrow">
+            <ActionLink to={tryDemo || "/login"}>
               Try Demo <i className="fa-solid fa-arrow-right"></i>
-            </Link>
-            <Link to={learnMore || "/pricing"} className="tl-link-arrow">
+            </ActionLink>
+            <ActionLink to={learnMore || "/pricing"}>
               Learn More <i className="fa-solid fa-arrow-right"></i>
-            </Link>
+            </ActionLink>
           </div>
         </div>
       </div>

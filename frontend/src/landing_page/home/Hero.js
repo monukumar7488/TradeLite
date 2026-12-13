@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DASHBOARD_URL } from "../../api";
 
 function Hero() {
   return (
@@ -54,9 +55,12 @@ function Hero() {
             prices, real-time P&amp;L tracking, and ₹1,00,000 in virtual funds.
           </p>
           <div className="d-flex justify-content-center gap-3 flex-wrap">
-            <Link to="/signup" className="btn tl-btn-primary px-4 py-2 fs-5">
+            <a
+              href={`${DASHBOARD_URL}/signup`}
+              className="btn tl-btn-primary px-4 py-2 fs-5"
+            >
               Start with ₹1,00,000
-            </Link>
+            </a>
             <Link to="/product" className="btn tl-btn-outline px-4 py-2 fs-5">
               Explore features
             </Link>
