@@ -1,15 +1,8 @@
 import React, { useState, useEffect, useContext, useCallback } from "react";
-import axios from "axios";
+import api from "../api";
+import { formatAmount } from "../utils/formatCurrency";
 import { AccountBalanceWalletOutlined, ReceiptLongOutlined } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
-
-const formatAmount = (num) =>
-  Number(num || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 const Funds = () => {
   const { ordersVersion, notifyOrderPlaced } = useContext(GeneralContext);
@@ -31,9 +24,7 @@ const Funds = () => {
 
   const fetchFunds = useCallback(async () => {
     try {
-      const { data } = await axios.get(`${API_URL}/funds`, {
-        withCredentials: true,
-      });
+      const { data } = await api.get("/funds");
       setFundsData({
         availableBalance: Number(data?.availableBalance ?? 0),
         usedAmount: Number(data?.usedAmount ?? 0),
@@ -66,11 +57,7 @@ const Funds = () => {
     setSubmitting(true);
     try {
       const endpoint = modalMode === "ADD" ? "deposit" : "withdraw";
-      const { data } = await axios.post(
-        `${API_URL}/funds/${endpoint}`,
-        { amount: amt },
-        { withCredentials: true }
-      );
+      const { data } = await api.post(`/funds/${endpoint}`, { amount: amt });
       setFeedback({ type: "success", message: data?.message || "Balance updated." });
       notifyOrderPlaced(data?.message || "Funds updated");
       setModalMode(null);

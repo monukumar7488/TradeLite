@@ -1,16 +1,13 @@
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
+import TradeLiteLogo from "../components/TradeLiteLogo";
 
 function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg tl-navbar py-2">
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-          <img
-            src="media/images/logo.svg"
-            style={{ height: "22px", width: "auto" }}
-            alt="TradeLite Logo"
-          />
+          <TradeLiteLogo size={26} />
         </Link>
         <button
           className="navbar-toggler border-0 shadow-none"

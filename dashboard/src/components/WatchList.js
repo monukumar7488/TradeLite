@@ -8,6 +8,7 @@ import {
 } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
 import PriceHistoryChart from "./PriceHistoryChart";
+import { formatCurrency } from "../utils/formatCurrency";
 
 const WatchList = () => {
   const { prices: stocks, pricesLoading: loading, pricesError: error } =
@@ -133,7 +134,7 @@ const WatchListItem = ({ stock, isSelected, onSelect }) => {
             <KeyboardArrowUp className="up" fontSize="small" />
           )}
           <span className={`price ${directionClass}`}>
-            ₹{stock.price.toFixed(2)}
+            {formatCurrency(stock.price)}
           </span>
         </div>
       </div>

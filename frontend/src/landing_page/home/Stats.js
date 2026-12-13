@@ -3,20 +3,20 @@ import { Link } from "react-router-dom";
 
 const pillars = [
   {
-    title: "Customer-first always",
-    desc: "That's why 1.5+ crore customers trust TradeLite with ₹4.5+ lakh crores worth of equity investments.",
+    title: "Risk-free virtual capital",
+    desc: "Start with ₹1,00,000 in virtual cash so you can test strategies and learn order sizing safely.",
   },
   {
-    title: "No spam or gimmicks",
-    desc: 'No gimmicks, spam, "gamification", or annoying push notifications. High quality apps that you use at your pace.',
+    title: "Clean, focused terminal",
+    desc: "No clutter or distracting popups—just your watchlist, live charts, holdings, funds, and order book.",
   },
   {
-    title: "The TradeLite universe",
-    desc: "Not just an app, but a whole ecosystem. Our investments in 30+ fintech startups offer you tailored services.",
+    title: "Server-verified order execution",
+    desc: "Buy and sell orders validate funds and share quantities on the server using live simulated prices.",
   },
   {
-    title: "Do better with money",
-    desc: "With initiatives like Nudge and Kill Switch, we don't just facilitate transactions, we actively help you invest smarter.",
+    title: "Real-time portfolio P&L",
+    desc: "Track allocation, unrealized profit or loss, and day changes automatically as prices move.",
   },
 ];
 
@@ -26,7 +26,7 @@ function Stats() {
       <div className="row align-items-center g-5">
         <div className="col-12 col-lg-6">
           <span className="tl-section-eyebrow">Why TradeLite</span>
-          <h2 className="fw-bold mb-4">Trust with confidence</h2>
+          <h2 className="fw-bold mb-4">Simple trading for everyone</h2>
           <div className="d-flex flex-column gap-4">
             {pillars.map((item) => (
               <div key={item.title}>
@@ -37,19 +37,35 @@ function Stats() {
           </div>
         </div>
         <div className="col-12 col-lg-6 text-center">
-          <img
-            src="media/images/ecosystem.png"
-            alt="TradeLite ecosystem"
-            className="img-fluid mb-4"
-            style={{ maxWidth: "92%" }}
-          />
+          <div className="tl-card p-4 p-md-5 mb-4 text-start">
+            <div className="d-flex align-items-center justify-content-between mb-3">
+              <span className="fw-bold" style={{ color: "#1E3A8A" }}>
+                TradeLite Terminal
+              </span>
+              <span className="badge bg-success-subtle text-success">
+                LIVE SIMULATOR
+              </span>
+            </div>
+            <div className="d-flex justify-content-between py-2 border-bottom small">
+              <span className="fw-semibold">TCS</span>
+              <span className="text-success fw-semibold">₹3,890.00 (+0.65%)</span>
+            </div>
+            <div className="d-flex justify-content-between py-2 border-bottom small">
+              <span className="fw-semibold">INFY</span>
+              <span className="text-danger fw-semibold">₹1,548.20 (-0.75%)</span>
+            </div>
+            <div className="d-flex justify-content-between py-2 small">
+              <span className="fw-semibold">HDFCBANK</span>
+              <span className="text-success fw-semibold">₹1,648.40 (+0.51%)</span>
+            </div>
+          </div>
           <div className="d-flex justify-content-center gap-4 flex-wrap">
             <Link to="/product" className="tl-link-arrow">
-              Explore our products{" "}
+              Explore TradeLite tools{" "}
               <i className="fa-solid fa-arrow-right"></i>
             </Link>
             <Link to="/login" className="tl-link-arrow">
-              Try Kite terminal{" "}
+              Open TradeLite terminal{" "}
               <i className="fa-solid fa-arrow-right"></i>
             </Link>
           </div>

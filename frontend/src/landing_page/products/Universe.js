@@ -1,36 +1,36 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const partners = [
+const modules = [
   {
-    logo: "media/images/zerodhaFundhouse.png",
-    name: "Fund House",
-    desc: "Simple and transparent index funds to help you save for your goals.",
+    icon: "fa-solid fa-wave-square",
+    name: "Live Price Simulator",
+    desc: "Simulated ticks every 2.5 seconds across 14 Indian NSE stocks with 30-tick history.",
   },
   {
-    logo: "media/images/sensibullLogo.svg",
-    name: "Sensibull",
-    desc: "Options trading platform with strategy builder, open interest, and FII/DII data.",
+    icon: "fa-solid fa-bolt",
+    name: "Instant Order Engine",
+    desc: "Server-verified BUY and SELL execution that updates holdings and virtual cash atomically.",
   },
   {
-    logo: "media/images/streakLogo.png",
-    name: "Streak",
-    desc: "Systematic trading platform to create and backtest strategies without coding.",
+    icon: "fa-solid fa-chart-column",
+    name: "Allocation & P&L Charts",
+    desc: "Visual doughnut and bar charts powered by Chart.js to monitor portfolio performance.",
   },
   {
-    logo: "media/images/smallcaseLogo.png",
-    name: "smallcase",
-    desc: "Thematic investing platform to invest in diversified baskets of stocks and ETFs.",
+    icon: "fa-solid fa-filter",
+    name: "MUI Order Book",
+    desc: "Search, filter by BUY/SELL or date range, and sort your complete order history.",
   },
   {
-    logo: "media/images/goldenpiLogo.png",
-    name: "GoldenPi",
-    desc: "Fixed-income investment platform for corporate bonds and NCDs.",
+    icon: "fa-solid fa-calculator",
+    name: "Brokerage Estimator",
+    desc: "Estimate simulated brokerage, STT, GST, and net P&L before placing trades.",
   },
   {
-    logo: "media/images/dittoLogo.png",
-    name: "Ditto",
-    desc: "Personalized advice on life and health insurance with zero spam.",
+    icon: "fa-solid fa-shield-halved",
+    name: "Session Security",
+    desc: "HttpOnly JWT cookies, bcrypt password hashing, security headers, and rate limiting.",
   },
 ];
 
@@ -38,25 +38,32 @@ function Universe() {
   return (
     <section className="container py-5">
       <div className="text-center mb-5">
-        <span className="tl-section-eyebrow">Ecosystem</span>
-        <h2 className="fw-bold mb-2">The TradeLite Universe</h2>
+        <span className="tl-section-eyebrow">Built-In Suite</span>
+        <h2 className="fw-bold mb-2">The TradeLite Ecosystem</h2>
         <p className="text-muted">
-          Extend your trading and investment experience even further with our
-          partner platforms
+          Everything you need to practice stock trading and portfolio tracking
+          in one place
         </p>
       </div>
 
       <div className="row g-4 mb-5">
-        {partners.map((partner) => (
-          <div className="col-12 col-sm-6 col-lg-4" key={partner.name}>
+        {modules.map((mod) => (
+          <div className="col-12 col-sm-6 col-lg-4" key={mod.name}>
             <div className="tl-card tl-card-hover p-4 h-100 text-center d-flex flex-column align-items-center justify-content-center">
-              <img
-                src={partner.logo}
-                alt={partner.name}
-                className="mb-3"
-                style={{ maxHeight: "46px", maxWidth: "170px", objectFit: "contain" }}
-              />
-              <p className="text-muted small mb-0">{partner.desc}</p>
+              <div
+                className="d-flex align-items-center justify-content-center rounded-3 mb-3"
+                style={{
+                  width: "48px",
+                  height: "48px",
+                  backgroundColor: "#eff6ff",
+                  color: "#1E3A8A",
+                  fontSize: "1.25rem",
+                }}
+              >
+                <i className={mod.icon} aria-hidden="true"></i>
+              </div>
+              <h5 className="fw-bold mb-2">{mod.name}</h5>
+              <p className="text-muted small mb-0">{mod.desc}</p>
             </div>
           </div>
         ))}

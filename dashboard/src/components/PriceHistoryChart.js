@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import Chart from "chart.js/auto";
+import { formatCurrency } from "../utils/formatCurrency";
 
 // Small Chart.js line chart showing the last ~30 price ticks for the selected stock.
 const PriceHistoryChart = ({ stock }) => {
@@ -112,7 +113,7 @@ const PriceHistoryChart = ({ stock }) => {
           <span className="watchlist-chart-subtitle">Last {stock.history?.length || 0} ticks</span>
         </div>
         <div className={`watchlist-chart-price ${stock.isDown ? "down" : "up"}`}>
-          <strong>₹{stock.price.toFixed(2)}</strong>
+          <strong>{formatCurrency(stock.price)}</strong>
           <span>
             {sign}
             {stock.change.toFixed(2)} ({sign}

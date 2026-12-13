@@ -1,16 +1,9 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
+import { formatCurrency } from "../utils/formatCurrency";
 import { WorkspacesOutlined } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
-
-const formatCurrency = (val) =>
-  `₹${Number(val || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
 
 const Holdings = () => {
   const { ordersVersion, pricesMap } = useContext(GeneralContext);
@@ -19,8 +12,8 @@ const Holdings = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/allHoldings`, { withCredentials: true })
+    api
+      .get("/allHoldings")
       .then((res) => {
         setAllHoldings(Array.isArray(res.data) ? res.data : []);
         setError("");

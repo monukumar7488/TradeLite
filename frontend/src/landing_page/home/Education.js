@@ -8,28 +8,28 @@ function Education() {
         <div className="col-12 col-lg-6 text-center">
           <img
             src="media/images/education.svg"
-            alt="Market education"
+            alt="Market learning illustration"
             className="img-fluid"
             style={{ maxWidth: "75%" }}
           />
         </div>
         <div className="col-12 col-lg-6">
           <span className="tl-section-eyebrow">Learn Markets</span>
-          <h2 className="fw-bold mb-3">Free and open market education</h2>
+          <h2 className="fw-bold mb-3">Learn stock trading step by step</h2>
           <p className="text-muted mb-2">
-            Varsity, the largest online stock market education book in the world
-            covering everything from the basics to advanced trading.
+            Explore how equity delivery, average buy prices, P&amp;L
+            calculations, and virtual fund balances work inside TradeLite.
           </p>
           <Link to="/product" className="tl-link-arrow mb-4">
-            Varsity <i className="fa-solid fa-arrow-right"></i>
+            Explore platform guides <i className="fa-solid fa-arrow-right"></i>
           </Link>
 
           <p className="text-muted mt-4 mb-2">
-            TradingQ&amp;A, the most active trading and investment community in
-            India for all your market related queries.
+            Have questions about simulated orders, watchlists, or your demo
+            account? Browse common topics in our support portal.
           </p>
           <Link to="/support" className="tl-link-arrow">
-            TradingQ&amp;A <i className="fa-solid fa-arrow-right"></i>
+            Visit TradeLite Support <i className="fa-solid fa-arrow-right"></i>
           </Link>
         </div>
       </div>

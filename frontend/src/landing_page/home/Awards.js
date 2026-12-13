@@ -5,60 +5,66 @@ function Awards() {
     <section className="container py-5">
       <div className="row align-items-center g-5">
         <div className="col-12 col-lg-6 text-center">
-          <img
-            src="media/images/largestBroker.svg"
-            alt="Largest stock broker awards"
-            className="img-fluid"
-            style={{ maxWidth: "440px" }}
-          />
+          <div
+            className="tl-card p-5 mx-auto"
+            style={{
+              maxWidth: "420px",
+              background: "linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)",
+            }}
+          >
+            <i
+              className="fa-solid fa-chart-pie mb-3"
+              style={{ fontSize: "3.25rem", color: "#1E3A8A" }}
+              aria-hidden="true"
+            ></i>
+            <h4 className="fw-bold mb-2">Simulated Market Lab</h4>
+            <p className="text-muted small mb-0">
+              14 Indian NSE stocks • 30-tick live charts • Instant paper
+              execution
+            </p>
+          </div>
         </div>
         <div className="col-12 col-lg-6">
-          <span className="tl-section-eyebrow">Trusted Scale</span>
-          <h2 className="fw-bold mb-3">Largest stock broker in India</h2>
+          <span className="tl-section-eyebrow">Built for Learners</span>
+          <h2 className="fw-bold mb-3">Practice core market workflows</h2>
           <p className="text-muted mb-4">
-            1.5+ crore TradeLite clients contribute to over 15% of all retail
-            order volumes in India daily by trading and investing in:
+            TradeLite models the essential features of a modern stock trading
+            terminal so you can build confidence before entering real markets:
           </p>
-          <div className="row g-2 mb-4">
+          <div className="row g-2">
             <div className="col-6">
               <ul className="list-unstyled d-flex flex-column gap-2 text-secondary">
                 <li>
-                  <i className="fa-solid fa-check text-primary me-2"></i>
-                  Futures and Options
+                  <i className="fa-solid fa-check text-success me-2"></i>
+                  Live simulated watchlist
                 </li>
                 <li>
-                  <i className="fa-solid fa-check text-primary me-2"></i>
-                  Commodity derivatives
+                  <i className="fa-solid fa-check text-success me-2"></i>
+                  Buy &amp; Sell market orders
                 </li>
                 <li>
-                  <i className="fa-solid fa-check text-primary me-2"></i>
-                  Currency derivatives
+                  <i className="fa-solid fa-check text-success me-2"></i>
+                  30-tick price charts
                 </li>
               </ul>
             </div>
             <div className="col-6">
               <ul className="list-unstyled d-flex flex-column gap-2 text-secondary">
                 <li>
-                  <i className="fa-solid fa-check text-primary me-2"></i>
-                  Stocks &amp; IPOs
+                  <i className="fa-solid fa-check text-success me-2"></i>
+                  Weighted avg. holdings
                 </li>
                 <li>
-                  <i className="fa-solid fa-check text-primary me-2"></i>
-                  Direct mutual funds
+                  <i className="fa-solid fa-check text-success me-2"></i>
+                  Portfolio P&amp;L analytics
                 </li>
                 <li>
-                  <i className="fa-solid fa-check text-primary me-2"></i>
-                  Bonds and Govt. Securities
+                  <i className="fa-solid fa-check text-success me-2"></i>
+                  Filterable order history
                 </li>
               </ul>
             </div>
           </div>
-          <img
-            src="media/images/pressLogos.png"
-            alt="Press mentions"
-            className="img-fluid opacity-75"
-            style={{ maxWidth: "90%" }}
-          />
         </div>
       </div>
     </section>

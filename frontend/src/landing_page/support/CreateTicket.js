@@ -6,65 +6,60 @@ const ticketCategories = [
     icon: "fa-solid fa-circle-plus",
     title: "Account Opening",
     links: [
-      "Resident individual",
-      "Minor account",
-      "Non Resident Indian (NRI)",
-      "Company, Partnership, HUF and LLP",
-      "Glossary & charges",
+      "Creating a demo account",
+      "Using the pre-seeded demo credentials",
+      "Password requirements (8–72 characters)",
+      "Signing in across landing page and terminal",
     ],
   },
   {
     icon: "fa-regular fa-user",
-    title: "Your TradeLite Account",
+    title: "Your TradeLite Profile",
     links: [
-      "Your profile & KYC details",
-      "Account modification",
-      "Client Master Report (CMR) and DP",
-      "Nomination",
-      "Transfer and conversion of securities",
+      "Session cookies & auto-login",
+      "Logging out safely",
+      "Understanding virtual starting balance",
+      "Resetting demo data with npm run seed",
     ],
   },
   {
     icon: "fa-solid fa-chart-line",
-    title: "Kite",
+    title: "TradeLite Terminal",
     links: [
-      "IPO & corporate actions",
-      "Trading FAQs & order types",
-      "Margin Trading Facility (MTF) and Margins",
-      "Charts and indicators",
-      "Alerts and Nudges",
+      "Live 2.5s simulated stock prices",
+      "30-tick Chart.js price history",
+      "Placing BUY and SELL market orders",
+      "Understanding insufficient funds/qty errors",
     ],
   },
   {
     icon: "fa-solid fa-wallet",
-    title: "Funds",
+    title: "Virtual Funds",
     links: [
-      "Add money via UPI / Netbanking",
-      "Withdraw money",
-      "Add bank accounts",
-      "eMandates & SIP automation",
+      "Checking available balance vs. used amount",
+      "Simulating virtual deposits",
+      "Simulating virtual withdrawals",
+      "Reading the order transaction summary",
     ],
   },
   {
     icon: "fa-solid fa-chart-pie",
-    title: "Console",
+    title: "Portfolio & Holdings",
     links: [
-      "Portfolio & holdings statements",
-      "Corporate actions",
-      "Funds statement & tax P&L",
-      "Profile & segments",
-      "Reports & contract notes",
+      "How weighted average buy price is calculated",
+      "Live unrealized P&L and day change",
+      "Allocation doughnut & P&L bar charts",
+      "Open intraday positions view",
     ],
   },
   {
-    icon: "fa-solid fa-coins",
-    title: "Coin",
+    icon: "fa-solid fa-receipt",
+    title: "Orders History",
     links: [
-      "Mutual funds & ELSS",
-      "National Pension Scheme (NPS)",
-      "Fixed Deposit (FD)",
-      "Features on Coin",
-      "Payments and Orders",
+      "Filtering orders by BUY or SELL",
+      "Searching orders by stock symbol",
+      "Filtering by date range",
+      "Sorting columns in the order table",
     ],
   },
 ];
@@ -88,7 +83,7 @@ function CreateTicket({ query = "" }) {
     <section className="container py-5" id="ticket-topics">
       <div className="mb-4">
         <h2 className="h4 fw-bold text-dark">
-          To create a ticket, select a relevant topic
+          Browse help topics for TradeLite
         </h2>
         {normalized && (
           <p className="text-muted small mb-0">
@@ -101,7 +96,7 @@ function CreateTicket({ query = "" }) {
         <div className="tl-card p-5 text-center">
           <p className="text-muted mb-0">
             No support topics matched &ldquo;{query}&rdquo;. Try searching for
-            Account, Kite, Funds, or Margins.
+            Account, Terminal, Funds, or Orders.
           </p>
         </div>
       ) : (

@@ -3,6 +3,13 @@ const { UserModel } = require("../model/UserModel");
 
 const COOKIE_NAME = "tradelite_session";
 const JWT_SECRET = process.env.JWT_SECRET;
+const isProduction = process.env.NODE_ENV === "production";
+const clearCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+  path: "/",
+};
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
   throw new Error("JWT_SECRET must be set to at least 32 characters.");
@@ -22,7 +29,7 @@ async function requireAuth(req, res, next) {
       .lean();
 
     if (!user) {
-      res.clearCookie(COOKIE_NAME, { path: "/" });
+      res.clearCookie(COOKIE_NAME, clearCookieOptions);
       return res.status(401).json({ message: "Authentication required." });
     }
 
@@ -47,7 +54,7 @@ async function requireAuth(req, res, next) {
     return next();
   } catch (error) {
     if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
-      res.clearCookie(COOKIE_NAME, { path: "/" });
+      res.clearCookie(COOKIE_NAME, clearCookieOptions);
       return res.status(401).json({ message: "Authentication required." });
     }
 

@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import TradeLiteLogo from "../components/TradeLiteLogo";
 
 function Footer() {
   return (
@@ -7,90 +8,56 @@ function Footer() {
       <div className="container">
         <div className="row g-4 pb-4">
           <div className="col-12 col-md-4 col-lg-3">
-            <Link to="/" className="d-inline-block mb-3">
-              <img
-                src="media/images/logo.svg"
-                alt="TradeLite"
-                style={{ height: "22px", width: "auto" }}
-              />
+            <Link to="/" className="d-inline-block text-decoration-none mb-3">
+              <TradeLiteLogo size={24} />
             </Link>
             <p className="text-muted small mb-3">
-              &copy; 2010 - {new Date().getFullYear()}, TradeLite Broking Ltd.
+              Simple trading for everyone.
               <br />
-              All rights reserved.
+              &copy; {new Date().getFullYear()} TradeLite.
             </p>
-            <div className="d-flex gap-3 text-muted">
-              <a href="#top" aria-label="Twitter" className="text-muted fs-5">
-                <i className="fa-brands fa-x-twitter"></i>
-              </a>
-              <a href="#top" aria-label="Facebook" className="text-muted fs-5">
-                <i className="fa-brands fa-facebook"></i>
-              </a>
-              <a href="#top" aria-label="Instagram" className="text-muted fs-5">
-                <i className="fa-brands fa-instagram"></i>
-              </a>
-              <a href="#top" aria-label="LinkedIn" className="text-muted fs-5">
-                <i className="fa-brands fa-linkedin"></i>
-              </a>
-            </div>
           </div>
 
           <div className="col-6 col-md-4 col-lg-3 tl-footer-links">
-            <h6 className="fw-semibold mb-3">Company</h6>
+            <h6 className="fw-semibold mb-3">Platform</h6>
             <div className="d-flex flex-column">
-              <Link to="/about">About</Link>
-              <Link to="/product">Products</Link>
-              <Link to="/pricing">Pricing</Link>
-              <Link to="/signup">Referral programme</Link>
-              <Link to="/about">Careers</Link>
-              <Link to="/product">TradeLite.tech</Link>
-              <Link to="/about">Press &amp; media</Link>
+              <Link to="/about">About TradeLite</Link>
+              <Link to="/product">Features</Link>
+              <Link to="/pricing">Brokerage Simulator</Link>
+              <Link to="/support">Help &amp; Guides</Link>
             </div>
           </div>
 
           <div className="col-6 col-md-4 col-lg-3 tl-footer-links">
             <h6 className="fw-semibold mb-3">Support</h6>
             <div className="d-flex flex-column">
-              <Link to="/support">Contact us</Link>
-              <Link to="/support">Support portal</Link>
-              <Link to="/support">Z-Connect blog</Link>
-              <Link to="/pricing">List of charges</Link>
-              <Link to="/support">Downloads &amp; resources</Link>
+              <Link to="/support">Support Portal</Link>
+              <Link to="/pricing">Fee Breakdown</Link>
+              <Link to="/product">How Simulation Works</Link>
             </div>
           </div>
 
           <div className="col-6 col-md-4 col-lg-3 tl-footer-links">
             <h6 className="fw-semibold mb-3">Account</h6>
             <div className="d-flex flex-column">
-              <Link to="/signup">Open an account</Link>
-              <Link to="/login">Fund transfer</Link>
-              <Link to="/login">Client console</Link>
+              <Link to="/signup">Open virtual account</Link>
+              <Link to="/login">Sign in to terminal</Link>
+              <Link to="/login">Portfolio &amp; funds</Link>
             </div>
           </div>
         </div>
 
         <div
           className="pt-4 border-top text-muted"
-          style={{ fontSize: "12px", lineHeight: "1.7" }}
+          style={{ fontSize: "12.5px", lineHeight: "1.7" }}
         >
-          <p>
-            TradeLite Broking Ltd.: Member of NSE &amp; BSE – SEBI Registration
-            no.: INZ000031633 CDSL: Depository services through TradeLite
-            Securities Pvt. Ltd. – SEBI Registration no.: IN-DP-100-2015
-            Commodity Trading through TradeLite Commodities Pvt. Ltd. MCX: 46025
-            – SEBI Registration no.: INZ000038238.
-          </p>
-          <p>
-            Procedure to file a complaint on SEBI SCORES: Register on SCORES
-            portal. Mandatory details for filing complaints on SCORES: Name, PAN,
-            Address, Mobile Number, E-mail ID. Benefits: Effective Communication,
-            Speedy redressal of the grievances.
+          <p className="mb-1 fw-medium text-dark">
+            Inspired by Zerodha. Educational project, no real trading.
           </p>
           <p className="mb-0">
-            Investments in securities market are subject to market risks; read all
-            the related documents carefully before investing. Prevent
-            unauthorised transactions in your account — update your mobile
-            numbers/email IDs with your stock brokers.
+            All stock prices, order executions, and account balances in TradeLite
+            are simulated for learning purposes and are not connected to any real
+            stock exchange, depository, or payment gateway.
           </p>
         </div>
       </div>

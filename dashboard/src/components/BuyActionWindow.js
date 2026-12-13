@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useContext } from "react";
-import axios from "axios";
+import api from "../api";
+import { formatAmount, formatCurrency } from "../utils/formatCurrency";
 import GeneralContext from "./GeneralContext";
 import "./BuyActionWindow.css";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
 const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
   const { closeBuyWindow, notifyOrderPlaced, pricesMap } = useContext(GeneralContext);
@@ -16,8 +15,8 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
 
   useEffect(() => {
     let active = true;
-    axios
-      .get(`${API_URL}/funds`, { withCredentials: true })
+    api
+      .get("/funds")
       .then(({ data }) => {
         if (active && typeof data?.availableBalance === "number") {
           setAvailableBalance(data.availableBalance);
@@ -35,7 +34,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
   const qtyValid = Number.isInteger(parsedQty) && parsedQty >= 1;
   const qtyForEstimate = qtyValid ? parsedQty : 0;
   const ltp = Number(pricesMap?.[uid]?.price ?? initialPrice) || 0;
-  const estimatedValue = (qtyForEstimate * ltp).toFixed(2);
+  const estimatedValue = formatCurrency(qtyForEstimate * ltp);
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
@@ -47,15 +46,11 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
     setError("");
     setSubmitting(true);
     try {
-      const { data } = await axios.post(
-        `${API_URL}/newOrder`,
-        {
-          name: uid,
-          qty: parsedQty,
-          mode,
-        },
-        { withCredentials: true }
-      );
+      const { data } = await api.post("/newOrder", {
+        name: uid,
+        qty: parsedQty,
+        mode,
+      });
       const executedPrice = Number(data?.order?.price ?? ltp);
       notifyOrderPlaced(
         `${mode} executed: ${parsedQty} × ${uid} @ ₹${executedPrice.toFixed(2)}`
@@ -135,7 +130,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
             </span>
             {availableBalance !== null && (
               <span style={{ fontSize: "0.78rem", color: "#64748b" }}>
-                Cash: <strong>₹{availableBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                Cash: <strong>₹{formatAmount(availableBalance)}</strong>
               </span>
             )}
           </div>
@@ -179,7 +174,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
         <div className="order-footer">
           <div className="margin-info">
             {isBuy ? "Est. cost" : "Est. proceeds"}{" "}
-            <strong>₹{estimatedValue}</strong>
+            <strong>{estimatedValue}</strong>
           </div>
           <div className="order-actions">
             <button

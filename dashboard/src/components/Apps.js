@@ -10,55 +10,55 @@ import {
 
 const ecosystemApps = [
   {
-    name: "Console",
-    category: "Portfolio & Tax",
+    name: "Portfolio Reports",
+    category: "Analytics",
     description:
-      "Backoffice reporting hub with P&L statements, tax reports, and account analytics.",
+      "Review unrealized P&L, holding allocation, and virtual balance utilization in one view.",
     icon: <AssessmentOutlined />,
-    color: "#3b82f6",
+    color: "#1E3A8A",
     bg: "#eff6ff",
   },
   {
-    name: "Coin",
-    category: "Mutual Funds",
+    name: "SIP Planner",
+    category: "Goal Planning",
     description:
-      "Commission-free direct mutual funds, SIPs, and sovereign gold bonds in your Demat.",
+      "Simulate monthly systematic equity allocations to understand compounding over time.",
     icon: <SavingsOutlined />,
     color: "#16a34a",
     bg: "#ecfdf5",
   },
   {
-    name: "Sensibull",
-    category: "Options",
+    name: "Payoff Lab",
+    category: "Risk Lab",
     description:
-      "Options strategy builder, payoff graphs, Greeks, and open interest analysis.",
+      "Practice estimating position sizing, stop-loss levels, and target risk-reward ratios.",
     icon: <ShowChartOutlined />,
-    color: "#f97316",
-    bg: "#fff7ed",
+    color: "#dc2626",
+    bg: "#fef2f2",
   },
   {
-    name: "Streak",
-    category: "Algo Trading",
+    name: "Strategy Tester",
+    category: "Simulation",
     description:
-      "Create, backtest, and deploy systematic trading strategies without writing code.",
+      "Test buy-on-dip and momentum setups safely using simulated live price ticks.",
     icon: <AutoGraphOutlined />,
-    color: "#8b5cf6",
+    color: "#7c3aed",
     bg: "#f5f3ff",
   },
   {
-    name: "smallcase",
-    category: "Thematic Baskets",
+    name: "Theme Baskets",
+    category: "Diversification",
     description:
-      "Invest in diversified portfolios of stocks and ETFs built around ideas and themes.",
+      "Group simulated holdings across IT, banking, energy, and FMCG sectors.",
     icon: <PieChartOutlined />,
-    color: "#0ea5e9",
+    color: "#0284c7",
     bg: "#f0f9ff",
   },
   {
-    name: "Kite Connect",
+    name: "Simulation API",
     category: "Developer API",
     description:
-      "Simple HTTP/JSON APIs to build custom trading terminals and automated workflows.",
+      "Explore the Express REST endpoints powering live prices, orders, and portfolio totals.",
     icon: <CodeOutlined />,
     color: "#334155",
     bg: "#f1f5f9",
@@ -72,9 +72,9 @@ const Apps = () => {
     <>
       <div className="page-header">
         <div>
-          <h2 className="title">Apps &amp; Ecosystem</h2>
+          <h2 className="title">Apps &amp; Learning Tools</h2>
           <p className="subtitle">
-            Connect partner platforms seamlessly using your TradeLite account
+            Explore built-in educational modules connected to your TradeLite account
           </p>
         </div>
       </div>
@@ -85,14 +85,14 @@ const Apps = () => {
           style={{
             marginBottom: "18px",
             padding: "12px 18px",
-            background: "#eef5ff",
+            background: "#eff6ff",
             borderColor: "#bfdbfe",
-            color: "#1d4ed8",
+            color: "#1E3A8A",
             fontSize: "0.86rem",
             fontWeight: 500,
           }}
         >
-          Authorized Single Sign-On session for <strong>{connectedApp}</strong>.
+          Opened preview for <strong>{connectedApp}</strong>.
         </div>
       )}
 
@@ -150,7 +150,7 @@ const Apps = () => {
               style={{ width: "100%" }}
               onClick={() => setConnectedApp(app.name)}
             >
-              {connectedApp === app.name ? "Connected" : `Launch ${app.name}`}
+              {connectedApp === app.name ? "Opened" : `Open ${app.name}`}
             </button>
           </div>
         ))}

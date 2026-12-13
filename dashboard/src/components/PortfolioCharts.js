@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import Chart from "chart.js/auto";
 import { PieChartOutlined, BarChartOutlined } from "@mui/icons-material";
+import { formatAmount } from "../utils/formatCurrency";
 
 const ALLOCATION_COLORS = [
   "#4184f3",
@@ -90,10 +91,7 @@ export const AllocationDoughnutChart = ({ holdings }) => {
                 const val = Number(context.parsed || 0);
                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
                 const pct = total > 0 ? ((val / total) * 100).toFixed(1) : "0.0";
-                return `${context.label}: ₹${val.toLocaleString("en-IN", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })} (${pct}%)`;
+                return `${context.label}: ₹${formatAmount(val)} (${pct}%)`;
               },
             },
           },
@@ -193,10 +191,7 @@ export const PnlBarChart = ({ holdings }) => {
               label: (context) => {
                 const val = Number(context.parsed.y || 0);
                 const sign = val >= 0 ? "+" : "-";
-                return `P&L: ${sign}₹${Math.abs(val).toLocaleString("en-IN", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}`;
+                return `P&L: ${sign}₹${formatAmount(Math.abs(val))}`;
               },
             },
           },

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import axios from "axios";
+import api from "../api";
 import BuyActionWindow from "./BuyActionWindow";
 
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 const POLL_INTERVAL_MS = 2500;
 
 const GeneralContext = React.createContext({
@@ -36,9 +35,7 @@ export const GeneralContextProvider = (props) => {
 
     const fetchPrices = async () => {
       try {
-        const { data } = await axios.get(`${API_URL}/prices`, {
-          withCredentials: true,
-        });
+        const { data } = await api.get("/prices");
         if (!isMounted) return;
         const livePrices = Array.isArray(data?.prices) ? data.prices : [];
         setPrices(livePrices);

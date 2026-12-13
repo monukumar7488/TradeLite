@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useContext } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
+import { formatCurrency } from "../utils/formatCurrency";
 import { ReceiptLongOutlined } from "@mui/icons-material";
 import {
   Box,
@@ -20,8 +21,6 @@ import {
 } from "@mui/material";
 import GeneralContext from "./GeneralContext";
 
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
-
 const Orders = () => {
   const { ordersVersion } = useContext(GeneralContext);
   const [orders, setOrders] = useState([]);
@@ -40,8 +39,8 @@ const Orders = () => {
 
   useEffect(() => {
     setLoading(true);
-    axios
-      .get(`${API_URL}/allOrders`, { withCredentials: true })
+    api
+      .get("/allOrders")
       .then((response) => {
         setOrders(Array.isArray(response.data) ? response.data : []);
         setError("");
@@ -326,11 +325,7 @@ const Orders = () => {
                       ₹{Number(order.price || 0).toFixed(2)}
                     </TableCell>
                     <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>
-                      ₹
-                      {totalValue.toLocaleString("en-IN", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {formatCurrency(totalValue)}
                     </TableCell>
                     <TableCell align="right">
                       <Chip

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api, { FRONTEND_URL } from "../api";
 import Home from "./Home";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
+import TradeLiteLogo from "./TradeLiteLogo";
 
 const AuthGate = () => {
   const location = useLocation();
@@ -17,8 +16,8 @@ const AuthGate = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/auth/me`, { withCredentials: true })
+    api
+      .get("/auth/me")
       .then(({ data }) => setUser(data.user))
       .catch((error) => {
         if (error.response && error.response.status === 401) {
@@ -46,9 +45,7 @@ const AuthGate = () => {
 
     try {
       const endpoint = isRegistering ? "signup" : "login";
-      const { data } = await axios.post(`${API_URL}/auth/${endpoint}`, form, {
-        withCredentials: true,
-      });
+      const { data } = await api.post(`/auth/${endpoint}`, form);
       setUser(data.user);
       if (location.pathname === "/login") {
         navigate("/", { replace: true });
@@ -64,7 +61,7 @@ const AuthGate = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true });
+      await api.post("/auth/logout", {});
       setUser(null);
       setForm({ username: "", email: "", password: "" });
       navigate("/login", { replace: true });
@@ -78,8 +75,7 @@ const AuthGate = () => {
       <main className="auth-page">
         <div className="auth-card" style={{ textAlign: "center" }}>
           <div className="auth-brand" style={{ justifyContent: "center" }}>
-            <img src="logo.png" alt="TradeLite" />
-            <h1>TradeLite</h1>
+            <TradeLiteLogo size={28} />
           </div>
           <p style={{ color: "#7c8798", fontSize: "0.9rem" }}>
             Restoring your trading session...
@@ -94,8 +90,7 @@ const AuthGate = () => {
       <main className="auth-page">
         <div className="auth-card" style={{ textAlign: "center" }}>
           <div className="auth-brand" style={{ justifyContent: "center" }}>
-            <img src="logo.png" alt="TradeLite" />
-            <h1>TradeLite</h1>
+            <TradeLiteLogo size={28} />
           </div>
           <p className="auth-error" role="alert">
             {sessionError}
@@ -120,14 +115,13 @@ const AuthGate = () => {
     <main className="auth-page">
       <form className="auth-card" onSubmit={handleSubmit}>
         <div className="auth-brand">
-          <img src="logo.png" alt="TradeLite" />
-          <h1>TradeLite</h1>
+          <TradeLiteLogo size={28} />
         </div>
         <div>
-          <h2>{isRegistering ? "Create your account" : "Login to Kite"}</h2>
+          <h2>{isRegistering ? "Create your account" : "Login to TradeLite"}</h2>
           <p style={{ color: "#7c8798", fontSize: "0.84rem", marginTop: "4px" }}>
             {isRegistering
-              ? "Open your trading terminal account in seconds."
+              ? "Open your virtual trading account with ₹1,00,000."
               : "Enter your credentials to access your portfolio."}
           </p>
         </div>
@@ -197,6 +191,11 @@ const AuthGate = () => {
           >
             {isRegistering ? "Sign in" : "Create an account"}
           </button>
+        </p>
+        <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "-4px" }}>
+          <a href={FRONTEND_URL} className="auth-link">
+            &larr; Back to TradeLite Home
+          </a>
         </p>
       </form>
     </main>

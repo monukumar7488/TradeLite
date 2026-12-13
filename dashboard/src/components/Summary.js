@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
+import { formatCurrency } from "../utils/formatCurrency";
 import {
   AccountBalanceWalletOutlined,
   WorkspacesOutlined,
@@ -9,14 +10,6 @@ import {
 } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
 import { AllocationDoughnutChart, PnlBarChart } from "./PortfolioCharts";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
-
-const formatCurrency = (val) =>
-  `₹${Number(val || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
 
 const Summary = ({ user }) => {
   const { ordersVersion, pricesMap } = useContext(GeneralContext);
@@ -35,9 +28,9 @@ const Summary = ({ user }) => {
     setLoading(true);
 
     Promise.all([
-      axios.get(`${API_URL}/allHoldings`, { withCredentials: true }),
-      axios.get(`${API_URL}/allOrders`, { withCredentials: true }),
-      axios.get(`${API_URL}/funds`, { withCredentials: true }),
+      api.get("/allHoldings"),
+      api.get("/allOrders"),
+      api.get("/funds"),
     ])
       .then(([holdingsRes, ordersRes, fundsRes]) => {
         if (!active) return;

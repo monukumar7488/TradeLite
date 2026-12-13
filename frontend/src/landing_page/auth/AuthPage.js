@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
-const DASHBOARD_URL = process.env.REACT_APP_DASHBOARD_URL || "http://localhost:3001";
+import api, { DASHBOARD_URL } from "../../api";
 
 const AuthPage = ({ registering }) => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
@@ -22,9 +19,7 @@ const AuthPage = ({ registering }) => {
       const payload = registering
         ? form
         : { email: form.email, password: form.password };
-      await axios.post(`${API_URL}/auth/${endpoint}`, payload, {
-        withCredentials: true,
-      });
+      await api.post(`/auth/${endpoint}`, payload);
       setSuccess(true);
     } catch (requestError) {
       const message =
@@ -55,8 +50,8 @@ const AuthPage = ({ registering }) => {
               {registering ? "Account created" : "Welcome back"}
             </h1>
             <p className="text-muted mb-4">
-              Your TradeLite session is ready. Launch the trading dashboard to
-              manage your watchlist, orders, and holdings.
+              Your TradeLite session is ready. Open the trading dashboard to
+              manage your watchlist, orders, and virtual funds.
             </p>
             <a className="btn tl-btn-primary w-100 py-2" href={DASHBOARD_URL}>
               Open TradeLite Dashboard{" "}
@@ -73,21 +68,30 @@ const AuthPage = ({ registering }) => {
       <div className="container">
         <div className="row align-items-center justify-content-center g-5">
           <div className="col-12 col-lg-5 d-none d-lg-block">
-            <span className="tl-section-eyebrow">TradeLite Kite</span>
+            <span className="tl-section-eyebrow">TradeLite Terminal</span>
             <h1 className="fw-bold display-6 mb-3">
               {registering
-                ? "Open a free Demat & trading account"
-                : "Sign in to your trading terminal"}
+                ? "Open a free virtual trading account"
+                : "Sign in to your TradeLite terminal"}
             </h1>
             <p className="text-muted mb-4">
-              Zero brokerage on equity delivery and direct mutual funds. Flat ₹20
-              on intraday and F&amp;O orders.
+              Practice trading with ₹1,00,000 in virtual capital, simulated live
+              NSE ticks, and instant portfolio analytics.
             </p>
-            <img
-              src="media/images/signup.png"
-              alt="TradeLite platform preview"
-              className="img-fluid rounded-4"
-            />
+            <div className="tl-card p-4">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <span className="fw-bold" style={{ color: "#1E3A8A" }}>
+                  Starting Virtual Balance
+                </span>
+                <span className="badge bg-success-subtle text-success">
+                  SIMULATED
+                </span>
+              </div>
+              <div className="fs-3 fw-bold text-dark mb-1">₹1,00,000.00</div>
+              <div className="text-muted small">
+                Zero real money • Instant paper orders • Live P&amp;L
+              </div>
+            </div>
           </div>
 
           <div className="col-12 col-md-8 col-lg-5">
@@ -98,7 +102,7 @@ const AuthPage = ({ registering }) => {
                 </h2>
                 <p className="text-muted small mb-0">
                   {registering
-                    ? "Start investing in stocks, ETFs, and mutual funds."
+                    ? "Simple trading for everyone — practice risk-free."
                     : "Enter your credentials to access TradeLite."}
                 </p>
               </div>

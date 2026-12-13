@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
+import { formatCurrency } from "../utils/formatCurrency";
 import { TimelineOutlined } from "@mui/icons-material";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
@@ -11,8 +10,8 @@ const Positions = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/allPositions`, { withCredentials: true })
+    api
+      .get("/allPositions")
       .then((res) => {
         setAllPositions(Array.isArray(res.data) ? res.data : []);
         setError("");
@@ -65,7 +64,7 @@ const Positions = () => {
             className={totalPnl >= 0 ? "profit" : "loss"}
             style={{ fontSize: "1.1rem", margin: 0 }}
           >
-            {totalPnl >= 0 ? "+" : ""}₹{totalPnl.toFixed(2)}
+            {totalPnl >= 0 ? "+" : ""}{formatCurrency(totalPnl)}
           </h5>
         </div>
       </div>

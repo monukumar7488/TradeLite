@@ -2,7 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 function LeftSection({
-  imageURL,
+  iconClass = "fa-solid fa-chart-line",
+  badgeText = "TradeLite Module",
   productName,
   productDesription,
   tryDemo,
@@ -12,38 +13,38 @@ function LeftSection({
     <section className="container py-5">
       <div className="row align-items-center g-5">
         <div className="col-12 col-lg-6 text-center">
-          <img
-            src={imageURL}
-            alt={productName}
-            className="img-fluid rounded-4"
-            style={{ maxHeight: "380px" }}
-          />
+          <div
+            className="tl-card p-5 mx-auto"
+            style={{
+              maxWidth: "380px",
+              background: "linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)",
+            }}
+          >
+            <div
+              className="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-4"
+              style={{
+                width: "72px",
+                height: "72px",
+                backgroundColor: "#1E3A8A",
+                color: "#ffffff",
+                fontSize: "1.85rem",
+              }}
+            >
+              <i className={iconClass} aria-hidden="true"></i>
+            </div>
+            <span className="tl-section-eyebrow mb-2">{badgeText}</span>
+            <h4 className="fw-bold mb-0">{productName}</h4>
+          </div>
         </div>
         <div className="col-12 col-lg-6">
           <h2 className="fw-bold mb-3">{productName}</h2>
           <p className="text-muted lh-lg mb-4">{productDesription}</p>
-          <div className="d-flex gap-4 flex-wrap mb-4">
+          <div className="d-flex gap-4 flex-wrap">
             <Link to={tryDemo || "/login"} className="tl-link-arrow">
               Try Demo <i className="fa-solid fa-arrow-right"></i>
             </Link>
             <Link to={learnMore || "/pricing"} className="tl-link-arrow">
               Learn More <i className="fa-solid fa-arrow-right"></i>
-            </Link>
-          </div>
-          <div className="d-flex gap-3 flex-wrap align-items-center">
-            <Link to="/signup">
-              <img
-                src="media/images/googlePlayBadge.svg"
-                alt="Get it on Google Play"
-                style={{ height: "42px" }}
-              />
-            </Link>
-            <Link to="/signup">
-              <img
-                src="media/images/appstoreBadge.svg"
-                alt="Download on App Store"
-                style={{ height: "42px" }}
-              />
             </Link>
           </div>
         </div>

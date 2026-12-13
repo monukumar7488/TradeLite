@@ -6,14 +6,15 @@ function Pricing() {
     <section className="container py-5">
       <div className="row align-items-center g-4">
         <div className="col-12 col-lg-5">
-          <span className="tl-section-eyebrow">Zero Hidden Fees</span>
-          <h2 className="fw-bold mb-3">Unbeatable pricing</h2>
+          <span className="tl-section-eyebrow">Zero Real Risk</span>
+          <h2 className="fw-bold mb-3">Transparent simulated pricing</h2>
           <p className="text-muted mb-3">
-            We pioneered the concept of discount broking and price transparency
-            in India. Flat fees and no hidden charges.
+            Practice equity trades with zero brokerage in the simulator and use
+            our interactive calculator to understand how real-world brokerage
+            and taxes work.
           </p>
           <Link to="/pricing" className="tl-link-arrow">
-            See pricing details <i className="fa-solid fa-arrow-right"></i>
+            Try brokerage calculator <i className="fa-solid fa-arrow-right"></i>
           </Link>
         </div>
         <div className="col-12 col-lg-7">
@@ -21,18 +22,18 @@ function Pricing() {
             <div className="col-12 col-sm-6">
               <div className="tl-card tl-card-hover p-4 h-100">
                 <div className="display-5 fw-bold text-primary mb-2">₹0</div>
-                <h6 className="fw-semibold mb-1">Equity delivery &amp; MF</h6>
+                <h6 className="fw-semibold mb-1">Simulated equity trades</h6>
                 <p className="text-muted small mb-0">
-                  Free equity delivery and direct mutual funds
+                  Zero real money required — trade with virtual INR balance
                 </p>
               </div>
             </div>
             <div className="col-12 col-sm-6">
               <div className="tl-card tl-card-hover p-4 h-100">
                 <div className="display-5 fw-bold text-primary mb-2">₹20</div>
-                <h6 className="fw-semibold mb-1">Intraday &amp; F&amp;O</h6>
+                <h6 className="fw-semibold mb-1">Fee estimator benchmark</h6>
                 <p className="text-muted small mb-0">
-                  Flat ₹20 or 0.03% per executed order
+                  Compare flat ₹20 intraday brokerage estimates in the calculator
                 </p>
               </div>
             </div>

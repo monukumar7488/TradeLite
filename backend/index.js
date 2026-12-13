@@ -52,10 +52,13 @@ const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
 const clientOrigins = (process.env.CLIENT_ORIGINS || "http://localhost:3000,http://localhost:3001")
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 const app = express();
+
+// Trust Render/cloud reverse proxy so secure cookies work over HTTPS
+app.set("trust proxy", 1);
 
 // Add standard HTTP security headers
 app.use(helmet());

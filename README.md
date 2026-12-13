@@ -94,7 +94,7 @@ This creates/resets the demo account:
 Open three separate terminals:
 
 ```powershell
-# Terminal 1 - Backend API (http://localhost:3002)
+# Terminal 1 - Backend API (http://localhost:3002; use "npm run dev" for auto-reload)
 cd backend
 npm start
 
@@ -139,6 +139,62 @@ Base URL: `http://localhost:3002` (protected routes require the `tradelite_sessi
 5. **Place a BUY order & show error validation:** Hover over a stock, click **B**, buy `2` shares, and show the success toast. Then try buying `500` shares of `TCS` to demonstrate the `Insufficient funds` server validation error inside the modal.
 6. **Inspect Summary & Holdings:** Show the **Allocation Doughnut Chart** and **Holdings P&L Bar Chart** on **Summary**, then open **Holdings** to show live P&L and day change updating with simulated ticks.
 7. **Inspect Funds, Orders & SELL:** Open **Funds** to verify available balance, used amount, and transaction summary; open **Orders** to filter by `BUY`/`SELL`, stock name, or date range and sort columns; sell `1` share from the watchlist and finally click **Logout** in the top bar (confirming redirect to `/login`).
+
+---
+
+## Deployment
+
+TradeLite can be deployed cleanly using **MongoDB Atlas** (database), **Render** (Node.js backend), and **Vercel** (frontend + dashboard React apps).
+
+### 1. MongoDB Atlas
+1. Create a free M0 cluster on MongoDB Atlas.
+2. Under **Database Access**, create a database user with read/write permissions and note its username and password.
+3. Under **Network Access**, add `0.0.0.0/0` so Render's dynamic IPs can connect.
+4. Copy the connection string (`MONGO_URL`) and replace `<username>` and `<password>`.
+
+### 2. Deploy in Order (Backend → Dashboard → Frontend → Update Backend)
+
+#### Step A: Deploy Backend on Render
+- Create a **New Web Service** from your GitHub repo.
+- **Root Directory:** `backend`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Environment Variables:**
+  - `MONGO_URL` = your MongoDB Atlas connection string
+  - `JWT_SECRET` = a 32+ character random hex secret
+  - `NODE_ENV` = `production`
+  - `CLIENT_ORIGINS` = `http://localhost:3000,http://localhost:3001` (you will update this after deploying Vercel)
+- Wait for deploy and test `https://<your-render-url>.onrender.com/health` → should return `{"server":"ok","db":"connected"}`.
+
+#### Step B: Deploy Dashboard on Vercel
+- Create a new Vercel project from the same repo.
+- **Root Directory:** `dashboard`
+- **Framework Preset:** `Create React App` (`npm run build`, output `build`)
+- **Environment Variables:**
+  - `REACT_APP_API_URL` = `https://<your-render-url>.onrender.com`
+  - `REACT_APP_FRONTEND_URL` = `https://<your-frontend-url>.vercel.app` (or update after Step C)
+- Note the deployed URL (e.g. `https://tradelite-dashboard.vercel.app`).
+
+#### Step C: Deploy Marketing Frontend on Vercel
+- Create a second Vercel project from the same repo.
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Create React App` (`npm run build`, output `build`)
+- **Environment Variables:**
+  - `REACT_APP_API_URL` = `https://<your-render-url>.onrender.com`
+  - `REACT_APP_DASHBOARD_URL` = `https://tradelite-dashboard.vercel.app`
+- Note the deployed URL (e.g. `https://tradelite-site.vercel.app`).
+
+#### Step D: Update `CLIENT_ORIGINS` & Redeploy Backend
+- In Render → **Environment**, set:
+  `CLIENT_ORIGINS=https://tradelite-site.vercel.app,https://tradelite-dashboard.vercel.app`
+  *(exact URLs, comma-separated, no trailing slashes)*.
+- Trigger a manual redeploy on Render (and redeploy dashboard if `REACT_APP_FRONTEND_URL` was added after Step C).
+
+### Troubleshooting
+- **CORS error in browser console:** Check `CLIENT_ORIGINS` on Render matches your exact `https://...vercel.app` origins with no trailing `/` and no spaces breaking URLs.
+- **Cookie not saved after login (stays on `/login`):** Ensure `NODE_ENV=production` is set on Render so the cookie uses `secure: true` and `sameSite: "none"`, `app.set("trust proxy", 1)` is active, and both frontends are served over `https://`. (Note: browsers that block all third-party cookies in Incognito may reject cross-site cookies between `.vercel.app` and `.onrender.com`.)
+- **404 on refreshing `/orders` or `/holdings`:** Both `frontend/` and `dashboard/` include `vercel.json` and `public/_redirects` to rewrite all routes to `/index.html`. Ensure the Vercel **Root Directory** is set to `frontend` or `dashboard` respectively.
+- **Slow first request (~50s):** Render's free tier spins down idle web services after 15 minutes; the first request after idle takes ~50 seconds to wake up.
 
 ---
 

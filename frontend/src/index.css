@@ -2,11 +2,13 @@
   --tl-primary: #1E3A8A;
   --tl-primary-hover: #172554;
   --tl-primary-soft: #eff6ff;
+  --tl-green: #16a34a;
+  --tl-red: #dc2626;
   --tl-ink: #1e293b;
   --tl-ink-muted: #5b6778;
   --tl-border: #e5e9f0;
   --tl-surface: #ffffff;
-  --tl-surface-alt: #f8fafc;
+  --tl-surface-alt: #F8FAFC;
   --tl-radius-md: 10px;
   --tl-radius-lg: 16px;
   --tl-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
@@ -22,7 +24,7 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
     'Helvetica Neue', sans-serif;
   color: var(--tl-ink);
-  background-color: var(--tl-surface);
+  background-color: #F8FAFC;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -135,7 +137,7 @@ code {
 
 /* Support Hero */
 #supportHero {
-  background: linear-gradient(135deg, #2b6cb8 0%, #387ed1 55%, #4b91e2 100%);
+  background: linear-gradient(135deg, #172554 0%, #1E3A8A 60%, #2563eb 100%);
   color: white;
 }
 
