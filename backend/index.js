@@ -8,8 +8,18 @@ const cookieParser = require("cookie-parser");
 const { HoldingsModel } = require("./model/HoldingsModel");
 const { PositionsModel } = require("./model/PositionsModel");
 const { OrdersModel } = require("./model/OrdersModel");
+const { UserModel } = require("./model/UserModel");
 const { authRoutes } = require("./routes/authRoutes");
 const { requireAuth } = require("./middleware/requireAuth");
+const {
+  startPriceSimulator,
+  getAllPrices,
+  getStockPrice,
+} = require("./services/priceSimulator");
+
+function round2(value) {
+  return Math.round(value * 100) / 100;
+}
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
@@ -206,22 +216,268 @@ app.get("/allOrders", requireAuth, async (req, res) => {
   res.json(allOrders);
 });
 
+// Execute a BUY or SELL order using the server's current simulated price
 app.post("/newOrder", requireAuth, async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-    userId: req.user._id,
+  const symbol =
+    typeof req.body?.name === "string" ? req.body.name.trim().toUpperCase() : "";
+  const mode =
+    typeof req.body?.mode === "string" ? req.body.mode.trim().toUpperCase() : "";
+  const qty = Number(req.body?.qty);
+
+  if (!symbol) {
+    return res.status(400).json({ message: "Stock symbol is required." });
+  }
+
+  const liveStock = getStockPrice(symbol);
+  if (!liveStock) {
+    return res.status(400).json({ message: `Unknown stock symbol: ${symbol}.` });
+  }
+
+  if (mode !== "BUY" && mode !== "SELL") {
+    return res.status(400).json({ message: "Order mode must be BUY or SELL." });
+  }
+
+  if (!Number.isInteger(qty) || qty < 1 || qty > 100000) {
+    return res.status(400).json({
+      message: "Quantity must be a whole number between 1 and 1,00,000.",
+    });
+  }
+
+  // Always use the server's live simulated price, ignoring any client-sent price
+  const executionPrice = liveStock.price;
+  const totalAmount = round2(executionPrice * qty);
+  const dayChangeLabel = `${liveStock.changePercent >= 0 ? "+" : ""}${liveStock.changePercent.toFixed(2)}%`;
+
+  try {
+    if (mode === "BUY") {
+      // Atomically verify sufficient balance and deduct order cost
+      const updatedUser = await UserModel.findOneAndUpdate(
+        { _id: req.user._id, balance: { $gte: totalAmount } },
+        { $inc: { balance: -totalAmount } },
+        { returnDocument: "after" }
+      );
+
+      if (!updatedUser) {
+        const freshUser = await UserModel.findById(req.user._id).select("balance");
+        const available = round2(freshUser?.balance ?? 0);
+        return res.status(400).json({
+          message: `Insufficient funds. Required ₹${totalAmount.toFixed(2)}, available ₹${available.toFixed(2)}.`,
+        });
+      }
+
+      // Create or update holding (weighted average buy price + updated quantity)
+      let holding;
+      try {
+        const existingHolding = await HoldingsModel.findOne({
+          userId: req.user._id,
+          name: liveStock.name,
+        });
+
+        if (existingHolding) {
+          const newQty = existingHolding.qty + qty;
+          const newAvg = round2(
+            (existingHolding.avg * existingHolding.qty + executionPrice * qty) / newQty
+          );
+          existingHolding.qty = newQty;
+          existingHolding.avg = newAvg;
+          existingHolding.price = executionPrice;
+          existingHolding.day = dayChangeLabel;
+          holding = await existingHolding.save();
+        } else {
+          holding = await HoldingsModel.create({
+            userId: req.user._id,
+            name: liveStock.name,
+            qty,
+            avg: executionPrice,
+            price: executionPrice,
+            net: "0.00%",
+            day: dayChangeLabel,
+          });
+        }
+      } catch (holdingErr) {
+        // Refund deducted funds if holding update fails
+        await UserModel.findByIdAndUpdate(req.user._id, {
+          $inc: { balance: totalAmount },
+        });
+        throw holdingErr;
+      }
+
+      const order = await OrdersModel.create({
+        userId: req.user._id,
+        name: liveStock.name,
+        qty,
+        price: executionPrice,
+        mode: "BUY",
+      });
+
+      return res.status(201).json({
+        message: `Bought ${qty} × ${liveStock.name} @ ₹${executionPrice.toFixed(2)}.`,
+        order,
+        holding,
+        balance: round2(updatedUser.balance),
+      });
+    }
+
+    // SELL flow: verify user owns enough shares before crediting proceeds
+    const existingHolding = await HoldingsModel.findOne({
+      userId: req.user._id,
+      name: liveStock.name,
+    });
+
+    if (!existingHolding || existingHolding.qty < qty) {
+      const ownedQty = existingHolding ? existingHolding.qty : 0;
+      return res.status(400).json({
+        message: `Insufficient quantity. You own ${ownedQty} share(s) of ${liveStock.name}.`,
+      });
+    }
+
+    let updatedHolding = null;
+    if (existingHolding.qty === qty) {
+      await HoldingsModel.deleteOne({ _id: existingHolding._id });
+    } else {
+      existingHolding.qty = existingHolding.qty - qty;
+      existingHolding.price = executionPrice;
+      existingHolding.day = dayChangeLabel;
+      updatedHolding = await existingHolding.save();
+    }
+
+    const updatedUser = await UserModel.findByIdAndUpdate(
+      req.user._id,
+      { $inc: { balance: totalAmount } },
+      { returnDocument: "after" }
+    );
+
+    const order = await OrdersModel.create({
+      userId: req.user._id,
+      name: liveStock.name,
+      qty,
+      price: executionPrice,
+      mode: "SELL",
+    });
+
+    return res.status(201).json({
+      message: `Sold ${qty} × ${liveStock.name} @ ₹${executionPrice.toFixed(2)}.`,
+      order,
+      holding: updatedHolding,
+      balance: round2(updatedUser.balance),
+    });
+  } catch (error) {
+    console.error("Order execution failed:", error);
+    return res.status(500).json({ message: "Unable to execute order right now." });
+  }
+});
+
+// Account funds summary & order cashflow transactions (authenticated)
+app.get("/funds", requireAuth, async (req, res) => {
+  try {
+    const [holdings, orders] = await Promise.all([
+      HoldingsModel.find({ userId: req.user._id }),
+      OrdersModel.find({ userId: req.user._id }).sort({ createdAt: -1 }),
+    ]);
+
+    const availableBalance = round2(req.user.balance ?? 100000);
+    const usedAmount = round2(
+      holdings.reduce((sum, h) => sum + Number(h.avg || 0) * Number(h.qty || 0), 0)
+    );
+
+    let totalBought = 0;
+    let totalSold = 0;
+    const transactions = orders.slice(0, 20).map((order) => {
+      const total = round2(Number(order.qty || 0) * Number(order.price || 0));
+      if (order.mode === "SELL") {
+        totalSold += total;
+      } else {
+        totalBought += total;
+      }
+      return {
+        _id: order._id,
+        name: order.name,
+        mode: order.mode,
+        qty: order.qty,
+        price: order.price,
+        total,
+        createdAt: order.createdAt,
+      };
+    });
+
+    // Include remaining orders in aggregate totals if there are > 20
+    orders.slice(20).forEach((order) => {
+      const total = round2(Number(order.qty || 0) * Number(order.price || 0));
+      if (order.mode === "SELL") totalSold += total;
+      else totalBought += total;
+    });
+
+    return res.json({
+      availableBalance,
+      usedAmount,
+      startingBalance: 100000,
+      totalBought: round2(totalBought),
+      totalSold: round2(totalSold),
+      orderCount: orders.length,
+      transactions,
+    });
+  } catch (error) {
+    console.error("Failed to fetch funds:", error);
+    return res.status(500).json({ message: "Unable to load funds summary." });
+  }
+});
+
+// Add virtual funds to user balance (authenticated)
+app.post("/funds/deposit", requireAuth, async (req, res) => {
+  const amount = round2(Number(req.body?.amount));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
+    return res.status(400).json({
+      message: "Enter a valid deposit amount between ₹1 and ₹1,00,00,000.",
+    });
+  }
+
+  const updatedUser = await UserModel.findByIdAndUpdate(
+    req.user._id,
+    { $inc: { balance: amount } },
+    { returnDocument: "after" }
+  );
+
+  return res.json({
+    message: `₹${amount.toFixed(2)} added to your virtual balance.`,
+    availableBalance: round2(updatedUser.balance),
   });
+});
 
-  newOrder.save();
+// Withdraw virtual funds from user balance (authenticated)
+app.post("/funds/withdraw", requireAuth, async (req, res) => {
+  const amount = round2(Number(req.body?.amount));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return res.status(400).json({ message: "Enter a valid withdrawal amount." });
+  }
 
-  res.send("Order saved!");
+  const updatedUser = await UserModel.findOneAndUpdate(
+    { _id: req.user._id, balance: { $gte: amount } },
+    { $inc: { balance: -amount } },
+    { returnDocument: "after" }
+  );
+
+  if (!updatedUser) {
+    return res.status(400).json({ message: "Withdrawal exceeds available balance." });
+  }
+
+  return res.json({
+    message: `₹${amount.toFixed(2)} withdrawn from your virtual balance.`,
+    availableBalance: round2(updatedUser.balance),
+  });
+});
+
+// Simulated live stock prices endpoint (authenticated)
+app.get("/prices", requireAuth, (req, res) => {
+  res.json({
+    prices: getAllPrices(),
+    updatedAt: new Date().toISOString(),
+  });
 });
 
 app.listen(PORT, () => {
   console.log("App is started");
   mongoose.connect(uri);
   console.log("MongoDB is connected");
+  startPriceSimulator();
+  console.log("Price simulator started");
 });

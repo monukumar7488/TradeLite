@@ -1,41 +1,97 @@
-import React, { useState } from "react";
-import { AccountBalanceWalletOutlined } from "@mui/icons-material";
+import React, { useState, useEffect, useContext, useCallback } from "react";
+import axios from "axios";
+import { AccountBalanceWalletOutlined, ReceiptLongOutlined } from "@mui/icons-material";
+import GeneralContext from "./GeneralContext";
+
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
 const formatAmount = (num) =>
-  Number(num).toLocaleString("en-IN", {
+  Number(num || 0).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
 const Funds = () => {
-  const [availableMargin, setAvailableMargin] = useState(4043.1);
-  const [payin, setPayin] = useState(4064.0);
+  const { ordersVersion, notifyOrderPlaced } = useContext(GeneralContext);
+  const [fundsData, setFundsData] = useState({
+    availableBalance: 100000,
+    usedAmount: 0,
+    startingBalance: 100000,
+    totalBought: 0,
+    totalSold: 0,
+    orderCount: 0,
+    transactions: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [modalMode, setModalMode] = useState(null); // "ADD" | "WITHDRAW" | null
-  const [amountInput, setAmountInput] = useState("1000");
-  const [feedback, setFeedback] = useState("");
+  const [amountInput, setAmountInput] = useState("5000");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
 
-  const usedMargin = 3757.3;
-  const openingBalance = 4043.1;
-
-  const handleFundAction = (e) => {
-    e.preventDefault();
-    const amt = Math.max(0, Number(amountInput) || 0);
-    if (amt <= 0) return;
-
-    if (modalMode === "ADD") {
-      setAvailableMargin((prev) => prev + amt);
-      setPayin((prev) => prev + amt);
-      setFeedback(`₹${formatAmount(amt)} added instantly via UPI.`);
-    } else if (modalMode === "WITHDRAW") {
-      if (amt > availableMargin) {
-        setFeedback("Withdrawal exceeds available cash.");
-        return;
-      }
-      setAvailableMargin((prev) => prev - amt);
-      setFeedback(`Withdrawal request of ₹${formatAmount(amt)} submitted.`);
+  const fetchFunds = useCallback(async () => {
+    try {
+      const { data } = await axios.get(`${API_URL}/funds`, {
+        withCredentials: true,
+      });
+      setFundsData({
+        availableBalance: Number(data?.availableBalance ?? 0),
+        usedAmount: Number(data?.usedAmount ?? 0),
+        startingBalance: Number(data?.startingBalance ?? 100000),
+        totalBought: Number(data?.totalBought ?? 0),
+        totalSold: Number(data?.totalSold ?? 0),
+        orderCount: Number(data?.orderCount ?? 0),
+        transactions: Array.isArray(data?.transactions) ? data.transactions : [],
+      });
+      setLoadError("");
+    } catch (err) {
+      setLoadError("Unable to load funds summary right now.");
+    } finally {
+      setLoading(false);
     }
-    setModalMode(null);
+  }, []);
+
+  useEffect(() => {
+    fetchFunds();
+  }, [fetchFunds, ordersVersion]);
+
+  const handleFundAction = async (e) => {
+    e.preventDefault();
+    const amt = Number(amountInput);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setFeedback({ type: "error", message: "Enter a valid positive amount." });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const endpoint = modalMode === "ADD" ? "deposit" : "withdraw";
+      const { data } = await axios.post(
+        `${API_URL}/funds/${endpoint}`,
+        { amount: amt },
+        { withCredentials: true }
+      );
+      setFeedback({ type: "success", message: data?.message || "Balance updated." });
+      notifyOrderPlaced(data?.message || "Funds updated");
+      setModalMode(null);
+      fetchFunds();
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Unable to update funds.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return <p style={{ color: "#7c8798" }}>Loading funds summary...</p>;
+  }
+
+  if (loadError) {
+    return <p className="auth-error">{loadError}</p>;
+  }
 
   return (
     <>
@@ -43,7 +99,7 @@ const Funds = () => {
         <div>
           <h2 className="title">Funds</h2>
           <p className="subtitle">
-            Instant, zero-cost fund transfers with UPI &amp; Netbanking
+            Virtual trading balance, used margin, and order transaction summary
           </p>
         </div>
 
@@ -52,7 +108,7 @@ const Funds = () => {
             type="button"
             className="btn btn-green"
             onClick={() => {
-              setFeedback("");
+              setFeedback({ type: "", message: "" });
               setModalMode("ADD");
             }}
           >
@@ -62,7 +118,7 @@ const Funds = () => {
             type="button"
             className="btn btn-blue"
             onClick={() => {
-              setFeedback("");
+              setFeedback({ type: "", message: "" });
               setModalMode("WITHDRAW");
             }}
           >
@@ -71,20 +127,21 @@ const Funds = () => {
         </div>
       </div>
 
-      {feedback && (
+      {feedback.message && (
         <div
           className="card-panel"
+          role={feedback.type === "error" ? "alert" : "status"}
           style={{
             marginBottom: "18px",
             padding: "12px 18px",
-            background: "#ecfdf5",
-            borderColor: "#bbf7d0",
-            color: "#15803d",
+            background: feedback.type === "error" ? "#fef2f2" : "#ecfdf5",
+            borderColor: feedback.type === "error" ? "#fecaca" : "#bbf7d0",
+            color: feedback.type === "error" ? "#dc2626" : "#15803d",
             fontSize: "0.86rem",
             fontWeight: 500,
           }}
         >
-          {feedback}
+          {feedback.message}
         </div>
       )}
 
@@ -93,101 +150,101 @@ const Funds = () => {
           <div className="section-header">
             <h3 className="section-title">
               <AccountBalanceWalletOutlined className="section-icon" />
-              Equity Margin
+              Equity Balance
             </h3>
           </div>
 
           <div className="funds-row">
-            <span className="funds-row-label">Available margin</span>
+            <span className="funds-row-label">Available balance</span>
             <span className="funds-row-value highlight">
-              ₹{formatAmount(availableMargin)}
+              ₹{formatAmount(fundsData.availableBalance)}
             </span>
           </div>
           <div className="funds-row">
-            <span className="funds-row-label">Used margin</span>
-            <span className="funds-row-value">₹{formatAmount(usedMargin)}</span>
+            <span className="funds-row-label">Used amount (invested)</span>
+            <span className="funds-row-value">
+              ₹{formatAmount(fundsData.usedAmount)}
+            </span>
           </div>
           <div className="funds-row">
-            <span className="funds-row-label">Available cash</span>
+            <span className="funds-row-label">Starting virtual balance</span>
             <span className="funds-row-value">
-              ₹{formatAmount(availableMargin)}
+              ₹{formatAmount(fundsData.startingBalance)}
             </span>
           </div>
 
           <div className="funds-divider" />
 
           <div className="funds-row">
-            <span className="funds-row-label">Opening balance</span>
+            <span className="funds-row-label">Total BUY volume</span>
             <span className="funds-row-value">
-              ₹{formatAmount(openingBalance)}
+              ₹{formatAmount(fundsData.totalBought)}
             </span>
           </div>
           <div className="funds-row">
-            <span className="funds-row-label">Payin</span>
-            <span className="funds-row-value">₹{formatAmount(payin)}</span>
+            <span className="funds-row-label">Total SELL volume</span>
+            <span className="funds-row-value">
+              ₹{formatAmount(fundsData.totalSold)}
+            </span>
           </div>
           <div className="funds-row">
-            <span className="funds-row-label">SPAN</span>
-            <span className="funds-row-value">₹0.00</span>
-          </div>
-          <div className="funds-row">
-            <span className="funds-row-label">Delivery margin</span>
-            <span className="funds-row-value">₹0.00</span>
-          </div>
-          <div className="funds-row">
-            <span className="funds-row-label">Exposure</span>
-            <span className="funds-row-value">₹0.00</span>
-          </div>
-          <div className="funds-row">
-            <span className="funds-row-label">Options premium</span>
-            <span className="funds-row-value">₹0.00</span>
-          </div>
-
-          <div className="funds-divider" />
-
-          <div className="funds-row">
-            <span className="funds-row-label">Collateral (Liquid funds)</span>
-            <span className="funds-row-value">₹0.00</span>
-          </div>
-          <div className="funds-row">
-            <span className="funds-row-label">Collateral (Equity)</span>
-            <span className="funds-row-value">₹0.00</span>
-          </div>
-          <div className="funds-row">
-            <span className="funds-row-label">Total Collateral</span>
-            <span className="funds-row-value">₹0.00</span>
+            <span className="funds-row-label">Executed orders</span>
+            <span className="funds-row-value">{fundsData.orderCount}</span>
           </div>
         </div>
 
-        <div className="card-panel" style={{ textAlign: "center" }}>
-          <h3
-            className="section-title"
-            style={{ justifyContent: "center", marginBottom: "10px" }}
-          >
-            Commodity Account
-          </h3>
-          <p
-            style={{
-              color: "#7c8798",
-              fontSize: "0.86rem",
-              marginBottom: "20px",
-              lineHeight: 1.6,
-            }}
-          >
-            You don&apos;t have an active commodity segment yet. Enable MCX
-            trading for gold, silver, and crude oil futures.
-          </p>
-          <button
-            type="button"
-            className="btn btn-blue"
-            onClick={() =>
-              setFeedback(
-                "Commodity segment activation request noted. Complete KYC in Console."
-              )
-            }
-          >
-            Open Commodity Account
-          </button>
+        <div className="card-panel">
+          <div className="section-header">
+            <h3 className="section-title">
+              <ReceiptLongOutlined className="section-icon" />
+              Transaction Summary
+            </h3>
+          </div>
+
+          {fundsData.transactions.length === 0 ? (
+            <p style={{ color: "#7c8798", fontSize: "0.86rem", margin: 0 }}>
+              No order transactions yet. Buy or sell stocks from the watchlist to
+              see cash debits and credits here.
+            </p>
+          ) : (
+            <div className="order-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stock</th>
+                    <th>Type</th>
+                    <th>Qty × Price</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fundsData.transactions.slice(0, 8).map((tx) => {
+                    const isSell = tx.mode === "SELL";
+                    return (
+                      <tr key={tx._id}>
+                        <td className="instrument-cell">{tx.name}</td>
+                        <td>
+                          <span
+                            className={`badge-pill ${
+                              isSell ? "badge-sell" : "badge-buy"
+                            }`}
+                          >
+                            {tx.mode}
+                          </span>
+                        </td>
+                        <td>
+                          {tx.qty} × ₹{Number(tx.price).toFixed(2)}
+                        </td>
+                        <td className={isSell ? "profit" : "loss"}>
+                          {isSell ? "+" : "-"}₹{formatAmount(tx.total)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
 
@@ -201,8 +258,8 @@ const Funds = () => {
             >
               <h3 className="header-title">
                 {modalMode === "ADD"
-                  ? "Add Funds via UPI"
-                  : "Withdraw Funds to Bank"}
+                  ? "Add Virtual Funds"
+                  : "Withdraw Virtual Funds"}
               </h3>
             </div>
             <div className="regular-order">
@@ -235,13 +292,15 @@ const Funds = () => {
             </div>
             <div className="order-footer">
               <span className="margin-info">
-                Available: <strong>₹{formatAmount(availableMargin)}</strong>
+                Available:{" "}
+                <strong>₹{formatAmount(fundsData.availableBalance)}</strong>
               </span>
               <div className="order-actions">
                 <button
                   type="button"
                   className="btn btn-ghost"
                   onClick={() => setModalMode(null)}
+                  disabled={submitting}
                 >
                   Cancel
                 </button>
@@ -250,8 +309,13 @@ const Funds = () => {
                   className={`btn ${
                     modalMode === "ADD" ? "btn-green" : "btn-blue"
                   }`}
+                  disabled={submitting}
                 >
-                  {modalMode === "ADD" ? "Confirm Deposit" : "Confirm Withdraw"}
+                  {submitting
+                    ? "Saving..."
+                    : modalMode === "ADD"
+                    ? "Confirm Deposit"
+                    : "Confirm Withdraw"}
                 </button>
               </div>
             </div>

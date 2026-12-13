@@ -17,11 +17,30 @@ async function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, JWT_SECRET, { issuer: "tradelite" });
-    const user = await UserModel.findById(payload.sub).select("_id email username");
+    let user = await UserModel.findById(payload.sub)
+      .select("_id email username balance")
+      .lean();
 
     if (!user) {
       res.clearCookie(COOKIE_NAME, { path: "/" });
       return res.status(401).json({ message: "Authentication required." });
+    }
+
+    // Backfill virtual starting balance in MongoDB for accounts created before Phase 2
+    if (typeof user.balance !== "number") {
+      user = await UserModel.findOneAndUpdate(
+        { _id: user._id, $or: [{ balance: { $exists: false } }, { balance: null }] },
+        { $set: { balance: 100000 } },
+        { returnDocument: "after" }
+      )
+        .select("_id email username balance")
+        .lean();
+
+      if (!user) {
+        user = await UserModel.findById(payload.sub)
+          .select("_id email username balance")
+          .lean();
+      }
     }
 
     req.user = user;

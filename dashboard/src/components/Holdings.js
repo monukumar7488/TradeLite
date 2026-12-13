@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { WorkspacesOutlined } from "@mui/icons-material";
+import GeneralContext from "./GeneralContext";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
@@ -12,6 +13,7 @@ const formatCurrency = (val) =>
   })}`;
 
 const Holdings = () => {
+  const { ordersVersion } = useContext(GeneralContext);
   const [allHoldings, setAllHoldings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,7 +27,7 @@ const Holdings = () => {
       })
       .catch(() => setError("Unable to load holdings right now."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [ordersVersion]);
 
   if (loading) {
     return <p style={{ color: "#7c8798" }}>Loading holdings...</p>;

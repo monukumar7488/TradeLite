@@ -285,10 +285,39 @@ body {
 
 .watchlist-filters {
   display: flex;
+  align-items: center;
   gap: 6px;
   padding: 8px 14px;
   border-bottom: 1px solid var(--tl-border);
   background: var(--tl-surface-muted);
+}
+
+.live-indicator {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--tl-green);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--tl-green);
+  animation: livePulse 1.6s infinite ease-in-out;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .filter-chip {
@@ -325,9 +354,16 @@ body {
 
 .list li {
   border-bottom: 1px solid #f1f5f9;
-  padding: 13px 16px;
+  border-left: 3px solid transparent;
+  padding: 12px 14px 12px 13px;
   position: relative;
-  transition: background-color 0.12s ease;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.list li.watchlist-item-selected {
+  background-color: var(--tl-blue-soft);
+  border-left-color: var(--tl-blue);
 }
 
 .list li:hover {
@@ -354,16 +390,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.item-info .percent {
-  font-size: 0.76rem;
-  color: var(--tl-ink-muted);
-  min-width: 52px;
+.item-info .percent,
+.item-info .change {
+  font-size: 0.74rem;
+  font-weight: 500;
   text-align: right;
+  white-space: nowrap;
 }
 
 .item-info .price {
   font-weight: 600;
-  min-width: 66px;
+  min-width: 72px;
   text-align: right;
 }
 
@@ -425,6 +462,50 @@ body {
   text-align: center;
   color: var(--tl-ink-muted);
   font-size: 0.85rem;
+}
+
+.watchlist-chart-card {
+  flex-shrink: 0;
+  border-top: 1px solid var(--tl-border);
+  padding: 12px 14px 10px;
+  background: var(--tl-surface-muted);
+}
+
+.watchlist-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.watchlist-chart-symbol {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--tl-ink);
+  margin-right: 6px;
+}
+
+.watchlist-chart-subtitle {
+  font-size: 0.72rem;
+  color: var(--tl-ink-muted);
+}
+
+.watchlist-chart-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.watchlist-chart-price strong {
+  font-size: 0.84rem;
+}
+
+.watchlist-chart-canvas-wrap {
+  height: 126px;
+  position: relative;
 }
 
 /* ==================== Cards, Headings & Buttons ==================== */
@@ -1034,9 +1115,13 @@ body {
     flex: none;
     max-width: none;
     min-width: 0;
-    max-height: 360px;
+    max-height: none;
     border-right: none;
     border-bottom: 1px solid var(--tl-border);
+  }
+
+  .watchlist-container .list {
+    max-height: 240px;
   }
 
   .content {

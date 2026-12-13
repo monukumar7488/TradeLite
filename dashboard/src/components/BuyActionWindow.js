@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import GeneralContext from "./GeneralContext";
 import "./BuyActionWindow.css";
@@ -9,46 +9,63 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
   const { closeBuyWindow, notifyOrderPlaced } = useContext(GeneralContext);
   const [mode, setMode] = useState(initialMode);
   const [productType, setProductType] = useState("CNC");
-  const [orderType, setOrderType] = useState("LIMIT");
   const [stockQuantity, setStockQuantity] = useState(1);
-  const [stockPrice, setStockPrice] = useState(initialPrice || 0);
+  const [availableBalance, setAvailableBalance] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    let active = true;
+    axios
+      .get(`${API_URL}/funds`, { withCredentials: true })
+      .then(({ data }) => {
+        if (active && typeof data?.availableBalance === "number") {
+          setAvailableBalance(data.availableBalance);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const isBuy = mode === "BUY";
-  const qtyNum = Math.max(1, Number(stockQuantity) || 0);
-  const priceNum =
-    orderType === "MARKET"
-      ? Number(initialPrice) || Number(stockPrice) || 0
-      : Math.max(0, Number(stockPrice) || 0);
-  const estimatedMargin = (qtyNum * priceNum).toFixed(2);
+  const parsedQty = Number(stockQuantity);
+  const qtyValid = Number.isInteger(parsedQty) && parsedQty >= 1;
+  const qtyForEstimate = qtyValid ? parsedQty : 0;
+  const ltp = Number(initialPrice) || 0;
+  const estimatedValue = (qtyForEstimate * ltp).toFixed(2);
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
-    if (qtyNum <= 0) {
-      setError("Quantity must be at least 1.");
+    if (!qtyValid) {
+      setError("Quantity must be a whole number of at least 1.");
       return;
     }
 
     setError("");
     setSubmitting(true);
     try {
-      await axios.post(
+      const { data } = await axios.post(
         `${API_URL}/newOrder`,
         {
           name: uid,
-          qty: qtyNum,
-          price: priceNum,
+          qty: parsedQty,
           mode,
         },
         { withCredentials: true }
       );
+      const executedPrice = Number(data?.order?.price ?? ltp);
       notifyOrderPlaced(
-        `${mode} order placed: ${qtyNum} × ${uid} @ ₹${priceNum.toFixed(2)}`
+        `${mode} executed: ${parsedQty} × ${uid} @ ₹${executedPrice.toFixed(2)}`
       );
       closeBuyWindow();
     } catch (err) {
-      setError("Could not place order. Please check your connection.");
+      const backendMessage = err.response?.data?.message;
+      setError(
+        backendMessage || "Could not place order. Please check your connection."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -63,23 +80,27 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
               <span>{uid}</span>
               <span className="header-badge">NSE</span>
             </h3>
-            <span className="header-price">
-              LTP ₹{Number(initialPrice || stockPrice || 0).toFixed(2)}
-            </span>
+            <span className="header-price">LTP ₹{ltp.toFixed(2)}</span>
           </div>
 
           <div className="mode-switch" role="group" aria-label="Order side">
             <button
               type="button"
               className={isBuy ? "active" : ""}
-              onClick={() => setMode("BUY")}
+              onClick={() => {
+                setMode("BUY");
+                setError("");
+              }}
             >
               BUY
             </button>
             <button
               type="button"
               className={!isBuy ? "active" : ""}
-              onClick={() => setMode("SELL")}
+              onClick={() => {
+                setMode("SELL");
+                setError("");
+              }}
             >
               SELL
             </button>
@@ -94,7 +115,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
             }
             onClick={() => setProductType("CNC")}
           >
-            Longterm (CNC)
+            Delivery (CNC)
           </button>
           <button
             type="button"
@@ -109,29 +130,14 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
 
         <div className="regular-order">
           <div className="order-product-row">
-            <div className="radio-group">
-              <label>
-                <input
-                  type="radio"
-                  name="orderType"
-                  checked={orderType === "MARKET"}
-                  onChange={() => setOrderType("MARKET")}
-                />
-                Market
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="orderType"
-                  checked={orderType === "LIMIT"}
-                  onChange={() => setOrderType("LIMIT")}
-                />
-                Limit
-              </label>
-            </div>
-            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
-              {productType === "MIS" ? "5x margin" : "1x delivery"}
+            <span style={{ fontSize: "0.8rem", color: "#475569", fontWeight: 500 }}>
+              Market Order (executes at live server price)
             </span>
+            {availableBalance !== null && (
+              <span style={{ fontSize: "0.78rem", color: "#64748b" }}>
+                Cash: <strong>₹{availableBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+              </span>
+            )}
           </div>
 
           <div className="inputs">
@@ -142,21 +148,23 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
                 name="qty"
                 id="qty"
                 min="1"
+                step="1"
                 value={stockQuantity}
-                onChange={(e) => setStockQuantity(e.target.value)}
+                onChange={(e) => {
+                  setStockQuantity(e.target.value);
+                  if (error) setError("");
+                }}
               />
             </fieldset>
             <fieldset>
-              <legend>Price (₹)</legend>
+              <legend>Market Price (₹)</legend>
               <input
                 type="number"
                 name="price"
                 id="price"
-                min="0"
-                step="0.05"
-                disabled={orderType === "MARKET"}
-                value={orderType === "MARKET" ? initialPrice : stockPrice}
-                onChange={(e) => setStockPrice(e.target.value)}
+                disabled
+                value={ltp.toFixed(2)}
+                readOnly
               />
             </fieldset>
           </div>
@@ -170,7 +178,8 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
 
         <div className="order-footer">
           <div className="margin-info">
-            Margin required <strong>₹{estimatedMargin}</strong>
+            {isBuy ? "Est. cost" : "Est. proceeds"}{" "}
+            <strong>₹{estimatedValue}</strong>
           </div>
           <div className="order-actions">
             <button

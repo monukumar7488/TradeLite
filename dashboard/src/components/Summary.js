@@ -21,18 +21,36 @@ const Summary = ({ user }) => {
   const { ordersVersion } = useContext(GeneralContext);
   const [holdings, setHoldings] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [funds, setFunds] = useState({
+    availableBalance: user?.balance ?? 100000,
+    usedAmount: 0,
+    startingBalance: 100000,
+  });
 
   useEffect(() => {
     axios
       .get(`${API_URL}/allHoldings`, { withCredentials: true })
       .then((res) => setHoldings(Array.isArray(res.data) ? res.data : []))
       .catch(() => {});
-  }, []);
+  }, [ordersVersion]);
 
   useEffect(() => {
     axios
       .get(`${API_URL}/allOrders`, { withCredentials: true })
       .then((res) => setOrders(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {});
+  }, [ordersVersion]);
+
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/funds`, { withCredentials: true })
+      .then(({ data }) => {
+        setFunds({
+          availableBalance: Number(data?.availableBalance ?? 100000),
+          usedAmount: Number(data?.usedAmount ?? 0),
+          startingBalance: Number(data?.startingBalance ?? 100000),
+        });
+      })
       .catch(() => {});
   }, [ordersVersion]);
 
@@ -89,21 +107,37 @@ const Summary = ({ user }) => {
 
           <div className="metric-split">
             <div className="metric-primary">
-              <h3>3.74k</h3>
-              <p>Margin available</p>
+              <h3>{formatCurrency(funds.availableBalance)}</h3>
+              <p>Available balance</p>
             </div>
             <div className="metric-secondary">
               <p>
-                Margins used <span>₹0.00</span>
+                Used amount <span>{formatCurrency(funds.usedAmount)}</span>
               </p>
               <p>
-                Opening balance <span>₹3,740.00</span>
+                Starting balance{" "}
+                <span>{formatCurrency(funds.startingBalance)}</span>
               </p>
             </div>
           </div>
 
-          <div className="progress-track" title="0% margin utilized">
-            <div className="progress-fill" style={{ width: "8%" }} />
+          <div
+            className="progress-track"
+            title="Balance utilized in active holdings"
+          >
+            <div
+              className="progress-fill"
+              style={{
+                width: `${Math.min(
+                  100,
+                  Math.round(
+                    (funds.usedAmount /
+                      Math.max(1, funds.availableBalance + funds.usedAmount)) *
+                      100
+                  )
+                )}%`,
+              }}
+            />
           </div>
         </div>
 

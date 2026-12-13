@@ -19,6 +19,7 @@ function publicUser(user) {
     id: user._id,
     email: user.email,
     username: user.username,
+    balance: typeof user.balance === "number" ? user.balance : 100000,
   };
 }
 
