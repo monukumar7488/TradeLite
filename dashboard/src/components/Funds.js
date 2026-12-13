@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext, useCallback } from "react";
 import api from "../api";
-import { formatAmount } from "../utils/formatCurrency";
+import { formatAmount, formatCurrency } from "../utils/formatCurrency";
 import { AccountBalanceWalletOutlined, ReceiptLongOutlined } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
 
@@ -190,22 +190,23 @@ const Funds = () => {
 
           {fundsData.transactions.length === 0 ? (
             <p style={{ color: "#7c8798", fontSize: "0.86rem", margin: 0 }}>
-              No order transactions yet. Buy or sell stocks from the watchlist to
-              see cash debits and credits here.
+              No transactions yet
             </p>
           ) : (
-            <div className="order-table">
+            <div className="funds-tx-scroll order-table">
               <table>
                 <thead>
                   <tr>
                     <th>Stock</th>
                     <th>Type</th>
-                    <th>Qty × Price</th>
+                    <th>Qty.</th>
+                    <th>Price</th>
                     <th>Amount</th>
+                    <th>Date &amp; Time</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {fundsData.transactions.slice(0, 8).map((tx) => {
+                  {fundsData.transactions.map((tx) => {
                     const isSell = tx.mode === "SELL";
                     return (
                       <tr key={tx._id}>
@@ -219,11 +220,16 @@ const Funds = () => {
                             {tx.mode}
                           </span>
                         </td>
-                        <td>
-                          {tx.qty} × ₹{Number(tx.price).toFixed(2)}
-                        </td>
+                        <td>{tx.qty}</td>
+                        <td>{formatCurrency(tx.price)}</td>
                         <td className={isSell ? "profit" : "loss"}>
-                          {isSell ? "+" : "-"}₹{formatAmount(tx.total)}
+                          {isSell ? "+" : "-"}
+                          {formatCurrency(tx.total)}
+                        </td>
+                        <td style={{ color: "#7c8798", fontSize: "0.78rem" }}>
+                          {tx.createdAt
+                            ? new Date(tx.createdAt).toLocaleString("en-IN")
+                            : "-"}
                         </td>
                       </tr>
                     );

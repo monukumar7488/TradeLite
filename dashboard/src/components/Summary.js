@@ -294,7 +294,7 @@ const Summary = ({ user }) => {
                       </span>
                     </td>
                     <td>{order.qty}</td>
-                    <td>₹{Number(order.price || 0).toFixed(2)}</td>
+                    <td>{formatCurrency(order.price)}</td>
                     <td>
                       <span className="badge-pill badge-executed">EXECUTED</span>
                     </td>

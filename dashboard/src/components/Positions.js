@@ -99,10 +99,11 @@ const Positions = () => {
                   </td>
                   <td className="instrument-cell">{stock.name}</td>
                   <td>{stock.qty}</td>
-                  <td>₹{Number(stock.avg).toFixed(2)}</td>
-                  <td>₹{Number(stock.price).toFixed(2)}</td>
+                  <td>{formatCurrency(stock.avg)}</td>
+                  <td>{formatCurrency(stock.price)}</td>
                   <td className={profClass}>
-                    {isProfit ? "+" : ""}₹{pnl.toFixed(2)}
+                    {isProfit ? "+" : ""}
+                    {formatCurrency(pnl)}
                   </td>
                   <td className={dayClass}>{stock.day}</td>
                 </tr>

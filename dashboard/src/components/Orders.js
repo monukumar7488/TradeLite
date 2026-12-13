@@ -322,7 +322,7 @@ const Orders = () => {
                       {order.qty}
                     </TableCell>
                     <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>
-                      ₹{Number(order.price || 0).toFixed(2)}
+                      {formatCurrency(order.price)}
                     </TableCell>
                     <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>
                       {formatCurrency(totalValue)}

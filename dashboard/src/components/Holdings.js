@@ -138,8 +138,8 @@ const Holdings = () => {
                 <tr key={stock._id || stock.name || index}>
                   <td className="instrument-cell">{stock.name}</td>
                   <td>{stock.qty}</td>
-                  <td>₹{stock.avg.toFixed(2)}</td>
-                  <td>₹{stock.currentPrice.toFixed(2)}</td>
+                  <td>{formatCurrency(stock.avg)}</td>
+                  <td>{formatCurrency(stock.currentPrice)}</td>
                   <td>{formatCurrency(stock.curValue)}</td>
                   <td className={profClass}>
                     {isProfit ? "+" : ""}
