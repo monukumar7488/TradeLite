@@ -21,13 +21,6 @@ TradeLite is a Zerodha-inspired simulated stock trading platform built with the 
 
 ---
 
-## Screenshots
-
-- `[Screenshot Placeholder: Marketing Home Page]`
-- `[Screenshot Placeholder: Trading Dashboard Summary & Live Watchlist]`
-- `[Screenshot Placeholder: Holdings Live P&L & Orders Filters]`
-
----
 
 ## Project Layout
 
