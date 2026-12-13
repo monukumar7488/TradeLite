@@ -7,12 +7,12 @@
   --tl-ink: #1e293b;
   --tl-ink-secondary: #475569;
   --tl-ink-muted: #7c8798;
-  --tl-blue: #4184f3;
-  --tl-blue-hover: #2d6fe0;
-  --tl-blue-soft: #eef5ff;
-  --tl-orange: #ff5722;
-  --tl-orange-hover: #e64a19;
-  --tl-orange-soft: #fff2ed;
+  --tl-blue: #1E3A8A;
+  --tl-blue-hover: #172554;
+  --tl-blue-soft: #eff6ff;
+  --tl-orange: #dc2626;
+  --tl-orange-hover: #b91c1c;
+  --tl-orange-soft: #fef2f2;
   --tl-green: #16a34a;
   --tl-green-soft: #ecfdf5;
   --tl-red: #dc2626;
@@ -154,12 +154,12 @@ body {
 }
 
 .menu-link:hover {
-  color: var(--tl-orange);
+  color: var(--tl-blue);
 }
 
 .menu-link.selected {
-  color: var(--tl-orange);
-  border-bottom-color: var(--tl-orange);
+  color: var(--tl-blue);
+  border-bottom-color: var(--tl-blue);
   font-weight: 600;
 }
 
@@ -435,15 +435,15 @@ body {
 }
 
 .buy {
-  background-color: var(--tl-blue);
+  background-color: var(--tl-green);
   color: #fff;
-  border: 1px solid var(--tl-blue);
+  border: 1px solid var(--tl-green);
 }
 
 .sell {
-  background-color: var(--tl-orange);
+  background-color: var(--tl-red);
   color: #fff;
-  border: 1px solid var(--tl-orange);
+  border: 1px solid var(--tl-red);
 }
 
 .action {
@@ -576,6 +576,14 @@ body {
 
 .btn-blue:hover {
   background: var(--tl-blue-hover);
+}
+
+.btn-red {
+  background: var(--tl-red);
+}
+
+.btn-red:hover {
+  background: #b91c1c;
 }
 
 .btn-orange {
@@ -786,13 +794,13 @@ body {
 }
 
 .badge-buy {
-  background: var(--tl-blue-soft);
-  color: var(--tl-blue);
+  background: var(--tl-green-soft);
+  color: var(--tl-green);
 }
 
 .badge-sell {
-  background: var(--tl-orange-soft);
-  color: var(--tl-orange);
+  background: var(--tl-red-soft);
+  color: var(--tl-red);
 }
 
 .badge-executed {
@@ -811,6 +819,27 @@ body {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 20px;
+}
+
+.kpi-strip-top {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.summary-chart-wrap {
+  height: 230px;
+  position: relative;
+}
+
+.chart-empty {
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--tl-ink-muted);
+  font-size: 0.85rem;
+  padding: 16px;
 }
 
 .kpi-card {
@@ -1133,5 +1162,28 @@ body {
   .funds-grid,
   .kpi-strip {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .metric-split {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .metric-secondary {
+    border-left: none;
+    border-top: 1px solid var(--tl-border);
+    padding-left: 0;
+    padding-top: 12px;
+    width: 100%;
+  }
+
+  .profile .username {
+    display: none;
+  }
+
+  .menu-link {
+    padding: 12px 10px;
   }
 }

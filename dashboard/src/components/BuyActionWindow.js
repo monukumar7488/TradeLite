@@ -6,7 +6,7 @@ import "./BuyActionWindow.css";
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
 const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
-  const { closeBuyWindow, notifyOrderPlaced } = useContext(GeneralContext);
+  const { closeBuyWindow, notifyOrderPlaced, pricesMap } = useContext(GeneralContext);
   const [mode, setMode] = useState(initialMode);
   const [productType, setProductType] = useState("CNC");
   const [stockQuantity, setStockQuantity] = useState(1);
@@ -34,7 +34,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
   const parsedQty = Number(stockQuantity);
   const qtyValid = Number.isInteger(parsedQty) && parsedQty >= 1;
   const qtyForEstimate = qtyValid ? parsedQty : 0;
-  const ltp = Number(initialPrice) || 0;
+  const ltp = Number(pricesMap?.[uid]?.price ?? initialPrice) || 0;
   const estimatedValue = (qtyForEstimate * ltp).toFixed(2);
 
   const handleOrderSubmit = async (e) => {
@@ -192,7 +192,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
             </button>
             <button
               type="submit"
-              className={`btn ${isBuy ? "btn-blue" : "btn-orange"}`}
+              className={`btn ${isBuy ? "btn-green" : "btn-red"}`}
               disabled={submitting}
             >
               {submitting ? "Placing..." : isBuy ? "Buy" : "Sell"}

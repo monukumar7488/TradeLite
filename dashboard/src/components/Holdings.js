@@ -13,7 +13,7 @@ const formatCurrency = (val) =>
   })}`;
 
 const Holdings = () => {
-  const { ordersVersion } = useContext(GeneralContext);
+  const { ordersVersion, pricesMap } = useContext(GeneralContext);
   const [allHoldings, setAllHoldings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,14 +55,35 @@ const Holdings = () => {
     );
   }
 
-  const totalInvestment = allHoldings.reduce(
-    (sum, s) => sum + Number(s.avg || 0) * Number(s.qty || 0),
-    0
-  );
-  const currentValue = allHoldings.reduce(
-    (sum, s) => sum + Number(s.price || 0) * Number(s.qty || 0),
-    0
-  );
+  // Enrich each DB holding with live simulated price from GeneralContext
+  const enrichedHoldings = allHoldings.map((stock) => {
+    const qty = Number(stock.qty || 0);
+    const avg = Number(stock.avg || 0);
+    const live = pricesMap[stock.name];
+    const currentPrice = live ? Number(live.price) : Number(stock.price || avg);
+    const invested = avg * qty;
+    const curValue = currentPrice * qty;
+    const pnl = curValue - invested;
+    const netPct = invested > 0 ? (pnl / invested) * 100 : 0;
+    const dayPct = live ? Number(live.changePercent || 0) : 0;
+    const dayChange = live ? Number(live.change || 0) * qty : 0;
+
+    return {
+      ...stock,
+      qty,
+      avg,
+      currentPrice,
+      invested,
+      curValue,
+      pnl,
+      netPct,
+      dayPct,
+      dayChange,
+    };
+  });
+
+  const totalInvestment = enrichedHoldings.reduce((sum, s) => sum + s.invested, 0);
+  const currentValue = enrichedHoldings.reduce((sum, s) => sum + s.curValue, 0);
   const totalPnl = currentValue - totalInvestment;
   const totalPnlPct =
     totalInvestment > 0 ? (totalPnl / totalInvestment) * 100 : 0;
@@ -72,57 +93,18 @@ const Holdings = () => {
     <>
       <div className="page-header">
         <div>
-          <h2 className="title">Holdings ({allHoldings.length})</h2>
-          <p className="subtitle">Long-term equity investments in your Demat</p>
+          <h2 className="title">Holdings ({enrichedHoldings.length})</h2>
+          <p className="subtitle">
+            Long-term equity investments valued at live simulated prices
+          </p>
         </div>
       </div>
 
-      <div className="table-card order-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Instrument</th>
-              <th>Qty.</th>
-              <th>Avg. cost</th>
-              <th>LTP</th>
-              <th>Cur. val</th>
-              <th>P&amp;L</th>
-              <th>Net chg.</th>
-              <th>Day chg.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {allHoldings.map((stock, index) => {
-              const curValue = stock.price * stock.qty;
-              const pnl = curValue - stock.avg * stock.qty;
-              const isProfit = pnl >= 0.0;
-              const profClass = isProfit ? "profit" : "loss";
-              const dayClass = stock.isLoss ? "loss" : "profit";
-
-              return (
-                <tr key={stock._id || stock.name || index}>
-                  <td className="instrument-cell">{stock.name}</td>
-                  <td>{stock.qty}</td>
-                  <td>₹{Number(stock.avg).toFixed(2)}</td>
-                  <td>₹{Number(stock.price).toFixed(2)}</td>
-                  <td>{formatCurrency(curValue)}</td>
-                  <td className={profClass}>
-                    {isProfit ? "+" : ""}
-                    {formatCurrency(pnl)}
-                  </td>
-                  <td className={profClass}>{stock.net}</td>
-                  <td className={dayClass}>{stock.day}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="kpi-strip">
+      {/* Top portfolio KPI summary */}
+      <div className="kpi-strip kpi-strip-top">
         <div className="kpi-card">
           <h5>{formatCurrency(totalInvestment)}</h5>
-          <p>Total investment</p>
+          <p>Total invested</p>
         </div>
         <div className="kpi-card">
           <h5>{formatCurrency(currentValue)}</h5>
@@ -136,6 +118,53 @@ const Holdings = () => {
           </h5>
           <p>Total P&amp;L</p>
         </div>
+      </div>
+
+      <div className="table-card order-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Instrument</th>
+              <th>Qty.</th>
+              <th>Avg. price</th>
+              <th>Current price</th>
+              <th>Cur. val</th>
+              <th>P&amp;L</th>
+              <th>Net chg.</th>
+              <th>Day chg.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {enrichedHoldings.map((stock, index) => {
+              const isProfit = stock.pnl >= 0;
+              const isDayProfit = stock.dayPct >= 0;
+              const profClass = isProfit ? "profit" : "loss";
+              const dayClass = isDayProfit ? "profit" : "loss";
+
+              return (
+                <tr key={stock._id || stock.name || index}>
+                  <td className="instrument-cell">{stock.name}</td>
+                  <td>{stock.qty}</td>
+                  <td>₹{stock.avg.toFixed(2)}</td>
+                  <td>₹{stock.currentPrice.toFixed(2)}</td>
+                  <td>{formatCurrency(stock.curValue)}</td>
+                  <td className={profClass}>
+                    {isProfit ? "+" : ""}
+                    {formatCurrency(stock.pnl)}
+                  </td>
+                  <td className={profClass}>
+                    {isProfit ? "+" : ""}
+                    {stock.netPct.toFixed(2)}%
+                  </td>
+                  <td className={dayClass}>
+                    {isDayProfit ? "+" : ""}
+                    {stock.dayPct.toFixed(2)}%
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </>
   );

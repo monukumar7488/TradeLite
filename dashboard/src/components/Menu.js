@@ -47,7 +47,7 @@ const Menu = ({ user, onLogout }) => {
           </div>
           <p className="username">{user.username}</p>
           <button className="logout-button" type="button" onClick={onLogout}>
-            Sign out
+            Logout
           </button>
         </div>
       </div>

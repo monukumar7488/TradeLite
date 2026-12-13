@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Home from "./Home";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
 const AuthGate = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState("");
@@ -29,6 +32,13 @@ const AuthGate = () => {
       .finally(() => setCheckingSession(false));
   }, []);
 
+  // Redirect unauthenticated users on protected routes to /login
+  useEffect(() => {
+    if (!checkingSession && !sessionError && !user && location.pathname !== "/login") {
+      navigate("/login", { replace: true });
+    }
+  }, [checkingSession, sessionError, user, location.pathname, navigate]);
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError("");
@@ -40,6 +50,9 @@ const AuthGate = () => {
         withCredentials: true,
       });
       setUser(data.user);
+      if (location.pathname === "/login") {
+        navigate("/", { replace: true });
+      }
     } catch (error) {
       const message =
         error.response && error.response.data && error.response.data.message;
@@ -54,6 +67,7 @@ const AuthGate = () => {
       await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true });
       setUser(null);
       setForm({ username: "", email: "", password: "" });
+      navigate("/login", { replace: true });
     } catch (error) {
       setSessionError("Could not sign out. Please try again.");
     }

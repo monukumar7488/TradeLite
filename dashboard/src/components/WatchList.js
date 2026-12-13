@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useContext } from "react";
-import axios from "axios";
 import { Tooltip, Grow } from "@mui/material";
 import {
   BarChartOutlined,
@@ -10,52 +9,20 @@ import {
 import GeneralContext from "./GeneralContext";
 import PriceHistoryChart from "./PriceHistoryChart";
 
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
-const POLL_INTERVAL_MS = 2500;
-
 const WatchList = () => {
-  const [stocks, setStocks] = useState([]);
+  const { prices: stocks, pricesLoading: loading, pricesError: error } =
+    useContext(GeneralContext);
   const [selectedSymbol, setSelectedSymbol] = useState("RELIANCE");
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState("ALL");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
-
-    const fetchPrices = async () => {
-      try {
-        const { data } = await axios.get(`${API_URL}/prices`, {
-          withCredentials: true,
-        });
-        if (!isMounted) return;
-
-        const livePrices = Array.isArray(data?.prices) ? data.prices : [];
-        setStocks(livePrices);
-        setError("");
-        setLoading(false);
-
-        if (livePrices.length > 0) {
-          setSelectedSymbol((current) =>
-            livePrices.some((s) => s.name === current) ? current : livePrices[0].name
-          );
-        }
-      } catch (err) {
-        if (!isMounted) return;
-        setError("Unable to load live prices.");
-        setLoading(false);
-      }
-    };
-
-    fetchPrices();
-    const timer = setInterval(fetchPrices, POLL_INTERVAL_MS);
-
-    return () => {
-      isMounted = false;
-      clearInterval(timer);
-    };
-  }, []);
+    if (stocks.length > 0) {
+      setSelectedSymbol((current) =>
+        stocks.some((s) => s.name === current) ? current : stocks[0].name
+      );
+    }
+  }, [stocks]);
 
   const filteredWatchlist = stocks.filter((stock) => {
     const matchesSearch = stock.name

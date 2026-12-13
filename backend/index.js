@@ -1,9 +1,36 @@
-require("dotenv").config();
+const path = require("path");
+const hadSystemMongoUrl = Boolean(process.env.MONGO_URL);
+// Load backend/.env at the very top and override any pre-existing Windows/OS env vars
+const dotenvResult = require("dotenv").config({
+  path: path.join(__dirname, ".env"),
+  override: true,
+});
+
+function getSafeMongoHost(connectionUri) {
+  if (!connectionUri) return "unknown";
+  try {
+    return new URL(connectionUri).host || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+const mongoSource =
+  dotenvResult.parsed && dotenvResult.parsed.MONGO_URL
+    ? hadSystemMongoUrl
+      ? "backend/.env (overrode system env)"
+      : "backend/.env"
+    : process.env.MONGO_URL
+    ? "system environment"
+    : "missing";
+
 const express = require("express");
 const mongoose = require("mongoose");
 const bodyParser = require("body-parser");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
 
 const { HoldingsModel } = require("./model/HoldingsModel");
 const { PositionsModel } = require("./model/PositionsModel");
@@ -30,10 +57,21 @@ const clientOrigins = (process.env.CLIENT_ORIGINS || "http://localhost:3000,http
 
 const app = express();
 
+// Add standard HTTP security headers
+app.use(helmet());
 app.use(cors({ origin: clientOrigins, credentials: true }));
 app.use(bodyParser.json());
 app.use(cookieParser());
-app.use("/auth", authRoutes);
+
+// Rate limit only /auth routes so live price polling is never blocked
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many authentication requests. Please try again later." },
+});
+app.use("/auth", authLimiter, authRoutes);
 
 // app.get("/addHoldings", async (req, res) => {
 //   let tempHoldings = [
@@ -202,27 +240,43 @@ app.use("/auth", authRoutes);
 // });
 
 app.get("/allHoldings", requireAuth, async (req, res) => {
-    let allHoldings = await HoldingsModel.find({ userId: req.user._id });
-    res.json(allHoldings);
+  try {
+    const allHoldings = await HoldingsModel.find({ userId: req.user._id });
+    return res.json(allHoldings);
+  } catch (error) {
+    console.error("Failed to fetch holdings:", error);
+    return res.status(500).json({ message: "Unable to load holdings." });
+  }
 });
 
 app.get("/allPositions", requireAuth, async (req, res) => {
-  let allPositions = await PositionsModel.find({ userId: req.user._id });
-  res.json(allPositions);
+  try {
+    const allPositions = await PositionsModel.find({ userId: req.user._id });
+    return res.json(allPositions);
+  } catch (error) {
+    console.error("Failed to fetch positions:", error);
+    return res.status(500).json({ message: "Unable to load positions." });
+  }
 });
 
 app.get("/allOrders", requireAuth, async (req, res) => {
-  const allOrders = await OrdersModel.find({ userId: req.user._id }).sort({ createdAt: -1 });
-  res.json(allOrders);
+  try {
+    const allOrders = await OrdersModel.find({ userId: req.user._id }).sort({ createdAt: -1 });
+    return res.json(allOrders);
+  } catch (error) {
+    console.error("Failed to fetch orders:", error);
+    return res.status(500).json({ message: "Unable to load orders." });
+  }
 });
 
 // Execute a BUY or SELL order using the server's current simulated price
 app.post("/newOrder", requireAuth, async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
   const symbol =
-    typeof req.body?.name === "string" ? req.body.name.trim().toUpperCase() : "";
+    typeof body.name === "string" ? body.name.trim().toUpperCase() : "";
   const mode =
-    typeof req.body?.mode === "string" ? req.body.mode.trim().toUpperCase() : "";
-  const qty = Number(req.body?.qty);
+    typeof body.mode === "string" ? body.mode.trim().toUpperCase() : "";
+  const qty = Number(body.qty);
 
   if (!symbol) {
     return res.status(400).json({ message: "Stock symbol is required." });
@@ -239,8 +293,16 @@ app.post("/newOrder", requireAuth, async (req, res) => {
 
   if (!Number.isInteger(qty) || qty < 1 || qty > 100000) {
     return res.status(400).json({
-      message: "Quantity must be a whole number between 1 and 1,00,000.",
+      message: "Quantity must be a whole number greater than 0 (max 1,00,000).",
     });
+  }
+
+  // If a client sends price, validate it is > 0, but always execute at server LTP
+  if (body.price !== undefined) {
+    const clientPrice = Number(body.price);
+    if (!Number.isFinite(clientPrice) || clientPrice <= 0) {
+      return res.status(400).json({ message: "Price must be greater than 0." });
+    }
   }
 
   // Always use the server's live simulated price, ignoring any client-sent price
@@ -431,38 +493,56 @@ app.post("/funds/deposit", requireAuth, async (req, res) => {
     });
   }
 
-  const updatedUser = await UserModel.findByIdAndUpdate(
-    req.user._id,
-    { $inc: { balance: amount } },
-    { returnDocument: "after" }
-  );
+  try {
+    const updatedUser = await UserModel.findByIdAndUpdate(
+      req.user._id,
+      { $inc: { balance: amount } },
+      { returnDocument: "after" }
+    );
 
-  return res.json({
-    message: `₹${amount.toFixed(2)} added to your virtual balance.`,
-    availableBalance: round2(updatedUser.balance),
-  });
+    return res.json({
+      message: `₹${amount.toFixed(2)} added to your virtual balance.`,
+      availableBalance: round2(updatedUser.balance),
+    });
+  } catch (error) {
+    console.error("Deposit failed:", error);
+    return res.status(500).json({ message: "Unable to add funds right now." });
+  }
 });
 
 // Withdraw virtual funds from user balance (authenticated)
 app.post("/funds/withdraw", requireAuth, async (req, res) => {
   const amount = round2(Number(req.body?.amount));
   if (!Number.isFinite(amount) || amount <= 0) {
-    return res.status(400).json({ message: "Enter a valid withdrawal amount." });
+    return res.status(400).json({ message: "Enter a valid withdrawal amount greater than 0." });
   }
 
-  const updatedUser = await UserModel.findOneAndUpdate(
-    { _id: req.user._id, balance: { $gte: amount } },
-    { $inc: { balance: -amount } },
-    { returnDocument: "after" }
-  );
+  try {
+    const updatedUser = await UserModel.findOneAndUpdate(
+      { _id: req.user._id, balance: { $gte: amount } },
+      { $inc: { balance: -amount } },
+      { returnDocument: "after" }
+    );
 
-  if (!updatedUser) {
-    return res.status(400).json({ message: "Withdrawal exceeds available balance." });
+    if (!updatedUser) {
+      return res.status(400).json({ message: "Withdrawal exceeds available balance." });
+    }
+
+    return res.json({
+      message: `₹${amount.toFixed(2)} withdrawn from your virtual balance.`,
+      availableBalance: round2(updatedUser.balance),
+    });
+  } catch (error) {
+    console.error("Withdrawal failed:", error);
+    return res.status(500).json({ message: "Unable to withdraw funds right now." });
   }
+});
 
-  return res.json({
-    message: `₹${amount.toFixed(2)} withdrawn from your virtual balance.`,
-    availableBalance: round2(updatedUser.balance),
+// Health check endpoint (public, useful for checking server and DB status)
+app.get("/health", (req, res) => {
+  res.json({
+    server: "ok",
+    db: mongoose.connection.readyState === 1 ? "connected" : "not connected",
   });
 });
 
@@ -474,10 +554,47 @@ app.get("/prices", requireAuth, (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log("App is started");
-  mongoose.connect(uri);
-  console.log("MongoDB is connected");
-  startPriceSimulator();
-  console.log("Price simulator started");
+// Return clean JSON errors for malformed JSON bodies or unhandled errors
+app.use((err, req, res, next) => {
+  if (err && err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Invalid JSON request body." });
+  }
+  console.error("Unexpected server error:", err);
+  return res.status(500).json({ message: "Internal server error." });
 });
+
+// Log connection errors or unexpected disconnects after startup
+mongoose.connection.on("error", (err) => {
+  console.error("MongoDB connection error:", err.message);
+});
+
+mongoose.connection.on("disconnected", () => {
+  console.warn("MongoDB disconnected.");
+});
+
+// Connect to MongoDB first, then start Express and the price simulator
+async function startServer() {
+  const mongoHost = getSafeMongoHost(uri);
+  console.log(`MONGO_URL source: ${mongoSource} (host: ${mongoHost})`);
+
+  if (!uri) {
+    console.error("MongoDB connection failed: MONGO_URL is not set.");
+    process.exit(1);
+  }
+
+  try {
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    console.log(`MongoDB is connected (host: ${mongoose.connection.host})`);
+
+    app.listen(PORT, () => {
+      console.log(`Server is listening on port ${PORT}`);
+      startPriceSimulator();
+      console.log("Price simulator started");
+    });
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();

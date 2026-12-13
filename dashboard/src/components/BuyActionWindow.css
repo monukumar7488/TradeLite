@@ -31,11 +31,11 @@
 }
 
 .order-modal .header.buy-mode {
-  background: #4184f3;
+  background: #16a34a;
 }
 
 .order-modal .header.sell-mode {
-  background: #ff5722;
+  background: #dc2626;
 }
 
 .order-modal .header-title {
@@ -107,13 +107,13 @@
 }
 
 .order-modal .tab button.active-buy {
-  color: #4184f3;
-  border-bottom-color: #4184f3;
+  color: #16a34a;
+  border-bottom-color: #16a34a;
 }
 
 .order-modal .tab button.active-sell {
-  color: #ff5722;
-  border-bottom-color: #ff5722;
+  color: #dc2626;
+  border-bottom-color: #dc2626;
 }
 
 .regular-order {
@@ -160,7 +160,7 @@
 }
 
 .inputs fieldset:focus-within {
-  border-color: #4184f3;
+  border-color: #1E3A8A;
 }
 
 .inputs fieldset legend {

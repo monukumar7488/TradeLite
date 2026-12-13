@@ -8,6 +8,7 @@ import {
   TrendingUpOutlined,
 } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
+import { AllocationDoughnutChart, PnlBarChart } from "./PortfolioCharts";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
 
@@ -18,7 +19,7 @@ const formatCurrency = (val) =>
   })}`;
 
 const Summary = ({ user }) => {
-  const { ordersVersion } = useContext(GeneralContext);
+  const { ordersVersion, pricesMap } = useContext(GeneralContext);
   const [holdings, setHoldings] = useState([]);
   const [orders, setOrders] = useState([]);
   const [funds, setFunds] = useState({
@@ -26,53 +27,84 @@ const Summary = ({ user }) => {
     usedAmount: 0,
     startingBalance: 100000,
   });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/allHoldings`, { withCredentials: true })
-      .then((res) => setHoldings(Array.isArray(res.data) ? res.data : []))
-      .catch(() => {});
-  }, [ordersVersion]);
+    let active = true;
+    setLoading(true);
 
-  useEffect(() => {
-    axios
-      .get(`${API_URL}/allOrders`, { withCredentials: true })
-      .then((res) => setOrders(Array.isArray(res.data) ? res.data : []))
-      .catch(() => {});
-  }, [ordersVersion]);
-
-  useEffect(() => {
-    axios
-      .get(`${API_URL}/funds`, { withCredentials: true })
-      .then(({ data }) => {
+    Promise.all([
+      axios.get(`${API_URL}/allHoldings`, { withCredentials: true }),
+      axios.get(`${API_URL}/allOrders`, { withCredentials: true }),
+      axios.get(`${API_URL}/funds`, { withCredentials: true }),
+    ])
+      .then(([holdingsRes, ordersRes, fundsRes]) => {
+        if (!active) return;
+        setHoldings(Array.isArray(holdingsRes.data) ? holdingsRes.data : []);
+        setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
         setFunds({
-          availableBalance: Number(data?.availableBalance ?? 100000),
-          usedAmount: Number(data?.usedAmount ?? 0),
-          startingBalance: Number(data?.startingBalance ?? 100000),
+          availableBalance: Number(fundsRes.data?.availableBalance ?? 100000),
+          usedAmount: Number(fundsRes.data?.usedAmount ?? 0),
+          startingBalance: Number(fundsRes.data?.startingBalance ?? 100000),
         });
+        setError("");
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!active) return;
+        setError("Unable to load dashboard summary. Check backend connection.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [ordersVersion]);
 
-  const investment = holdings.reduce(
-    (sum, s) => sum + Number(s.avg || 0) * Number(s.qty || 0),
-    0
-  );
-  const currentValue = holdings.reduce(
-    (sum, s) => sum + Number(s.price || 0) * Number(s.qty || 0),
-    0
-  );
+  // Enrich holdings with live simulated prices for real-time valuation and charts
+  const liveHoldings = holdings.map((s) => {
+    const qty = Number(s.qty || 0);
+    const avg = Number(s.avg || 0);
+    const live = pricesMap[s.name];
+    const livePrice = live ? Number(live.price) : Number(s.price || avg);
+    const invested = avg * qty;
+    const curValue = livePrice * qty;
+    const pnl = curValue - invested;
+    return {
+      ...s,
+      qty,
+      avg,
+      livePrice,
+      invested,
+      curValue,
+      pnl,
+    };
+  });
+
+  const investment = liveHoldings.reduce((sum, s) => sum + s.invested, 0);
+  const currentValue = liveHoldings.reduce((sum, s) => sum + s.curValue, 0);
   const totalPnl = currentValue - investment;
   const pnlPct = investment > 0 ? (totalPnl / investment) * 100 : 0;
   const isProfit = totalPnl >= 0;
 
+  if (loading && holdings.length === 0 && orders.length === 0) {
+    return <p style={{ color: "#7c8798" }}>Loading portfolio summary...</p>;
+  }
+
   return (
     <>
+      {error && (
+        <p className="auth-error" role="alert" style={{ marginBottom: "16px" }}>
+          {error}
+        </p>
+      )}
       <div className="page-header">
         <div>
           <h2 className="title">Hi, {user?.username || "Trader"}</h2>
           <p className="subtitle">
-            Here is your account and market overview for today.
+            Here is your account and live portfolio overview for today.
           </p>
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
@@ -80,7 +112,7 @@ const Summary = ({ user }) => {
             View Orders ({orders.length})
           </Link>
           <Link to="/funds" className="btn btn-blue">
-            Add Funds
+            Manage Funds
           </Link>
         </div>
       </div>
@@ -145,7 +177,7 @@ const Summary = ({ user }) => {
           <div className="section-header">
             <h3 className="section-title">
               <WorkspacesOutlined className="section-icon" />
-              Holdings ({holdings.length})
+              Holdings ({liveHoldings.length})
             </h3>
             <Link
               to="/holdings"
@@ -193,12 +225,18 @@ const Summary = ({ user }) => {
             <div
               className="progress-fill"
               style={{
-                width: holdings.length > 0 ? "72%" : "0%",
+                width: liveHoldings.length > 0 ? "72%" : "0%",
                 background: isProfit ? "#16a34a" : "#dc2626",
               }}
             />
           </div>
         </div>
+      </div>
+
+      {/* Allocation doughnut chart + Holdings P&L bar chart */}
+      <div className="summary-grid">
+        <AllocationDoughnutChart holdings={liveHoldings} />
+        <PnlBarChart holdings={liveHoldings} />
       </div>
 
       <div className="card-panel">

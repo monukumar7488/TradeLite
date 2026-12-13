@@ -68,8 +68,11 @@ router.post("/login", async (req, res) => {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
 
-  if (!email || !password) {
-    return res.status(400).json({ message: "Email and password are required." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: "Enter a valid email address." });
+  }
+  if (password.length < 8 || password.length > 72) {
+    return res.status(400).json({ message: "Password must be 8 to 72 characters long." });
   }
 
   try {
